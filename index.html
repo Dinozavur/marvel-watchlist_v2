@@ -188,6 +188,17 @@ sony|Venom|2018|Venom: Let There Be Carnage|2021|Morbius|2022|Madame Web|2024|Kr
 xmen|X-Men|2000|X2: X-Men United|2003|X-Men: The Last Stand|2006|X-Men Origins: Wolverine|2009|X-Men: First Class|2011|The Wolverine|2013|X-Men: Days of Future Past|2014|X-Men: Apocalypse|2016|Logan|2017|Dark Phoenix|2019|The New Mutants|2020
 ot|Blade|1998|Blade II|2002|Blade: Trinity|2004|Spider-Man|2002|Spider-Man 2|2004|Spider-Man 3|2007|The Amazing Spider-Man|2012|The Amazing Spider-Man 2|2014|Fantastic Four|2005|Fantastic Four: Rise of the Silver Surfer|2007|Fant4stic|2015`;
 const MOVIES=[];RAW.split('\n').forEach(l=>{const a=l.split('|'),c=a[0];for(let i=1;i<a.length;i+=2)MOVIES.push({k:c+'-'+MOVIES.length,c,t:a[i],y:a[i+1]})});
+// Keep original D1 keys: rearrange only after assigning the legacy catalog IDs.
+const phaseFiveEnd = ['Spider-Man: Brand New Day','Avengers: Doomsday'];
+for(const title of phaseFiveEnd){
+ const from=MOVIES.findIndex(m=>m.c==='up' && m.t===title);
+ if(from<0)continue;
+ const [movie]=MOVIES.splice(from,1);
+ movie.c='p5';
+ movie.y='2026';
+ MOVIES.splice(MOVIES.map(m=>m.c).lastIndexOf('p5')+1,0,movie);
+}
+
 const L={en:{dash:'Dashboard',all:'Movies',fav:'Favorites',total:'Total',watched:'Watched',left:'Remaining',done:'Complete',time:'Watch time',recent:'Recently watched',next:'Recommended next',up:'Upcoming',search:'Search…',reset:'Reset progress',confirm:'Reset ALL progress? This cannot be undone.',logout:'Log out',login:'Log in',reg:'Register',email:'Email',pw:'Password (8+ chars)',any:'All',unw:'Unwatched',rel:'Release order',rate:'Rating',az:'A–Z',note:'Notes',date:'Date watched',my:'My rating',trailer:'Watch trailer',err:'Failed',random:'Random pick',grid:'Grid/List'},
 bg:{dash:'Табло',all:'Филми',fav:'Любими',total:'Общо',watched:'Гледани',left:'Оставащи',done:'Завършено',time:'Време за гледане',recent:'Наскоро гледани',next:'Препоръчан следващ',up:'Предстоящи',search:'Търсене…',reset:'Нулирай прогреса',confirm:'Да нулирам ли ВСИЧКИ данни? Не може да се върне.',logout:'Изход',login:'Вход',reg:'Регистрация',email:'Имейл',pw:'Парола (8+ знака)',any:'Всички',unw:'Негледани',rel:'По дата на излизане',rate:'Рейтинг',az:'А–Я',note:'Бележки',date:'Дата на гледане',my:'Моя оценка',trailer:'Трейлър',err:'Грешка',random:'Случаен филм',grid:'Мрежа/Списък'}};
 let demoMode=false, savedLanguage;
