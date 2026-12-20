@@ -257,7 +257,7 @@ export async function onRequest({ request: req, env }) {
         try {
           r = await fetch(target, {
             headers,
-            redirect: 'error'
+            redirect: 'manual'
           });
         } catch {
           throw { kind: 'tmdb_network' };
