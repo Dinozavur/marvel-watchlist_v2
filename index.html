@@ -1,4 +1,13 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Marvel Watchlist</title><meta name="claude:search" content="Marvel movie tracker with accounts, TMDB data, dashboard and checklist.">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Marvel Watchlist</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/watch-180.png">
+<link rel="icon" sizes="192x192" type="image/png" href="/watch-192.png">
+<meta name="theme-color" content="#09090b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Watchlist">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="claude:search" content="Marvel movie tracker with accounts, TMDB data, dashboard and checklist.">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0a0a0c;--s:#16161a;--t:#eee;--m:#8a8a94;--r:#e62429}
@@ -158,6 +167,13 @@ dialog{border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shado
 .db p{margin:0;line-height:1.55}
 #dlg{overflow-y:auto;max-height:88dvh}
 @media(max-width:480px){.db{padding:16px}.db .spotActions a{padding:0 10px;font-size:13px}.spotActions{row-gap:9px}}
+@media(display-mode:standalone){
+html{background:#09090b}
+body{min-height:100dvh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+header{top:env(safe-area-inset-top)}
+@media(max-width:899px){nav{left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right))}}
+@media(max-width:600px){input,textarea,select{font-size:16px}}
+}
 </style></head><body><div id="app"></div><dialog id="dlg"></dialog>
 <script>
 const CATS={p1:['Phase One','#e62429'],p2:['Phase Two','#1e88e5'],p3:['Phase Three','#8e44ad'],p4:['Phase Four','#00a99d'],p5:['Phase Five','#f28c28'],up:['Upcoming MCU Movies','#8bc34a'],sp:['Marvel Studios Special Presentations','#c62828'],sony:["Sony's Spider-Man Universe",'#2979c8'],xmen:['X-Men Movies (20th Century Fox)','#9c4dcc'],ot:['Other Marvel Movies (Not MCU)','#c8963c']};
@@ -441,4 +457,7 @@ document.addEventListener('input',e=>{const i=e.target.id;if(i=='q'){S.q=e.targe
 document.addEventListener('change',e=>{const i=e.target.id,m={cat:'cat',st:'st',so:'sort'}[i];if(m){S[m]=e.target.value;render()}});
 window.addEventListener('pagehide',()=>{if(demoMode)exitDemo()});
 boot();
+if('serviceWorker' in navigator && location.protocol==='https:'){
+ navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>console.warn('Watchlist service worker unavailable'));
+}
 </script></body></html>

@@ -1,0 +1,11 @@
+{
+  "id":"/", "name":"Marvel Watchlist", "short_name":"Watchlist",
+  "description":"Track films, mark favorites and pick your next movie.",
+  "start_url":"/", "scope":"/", "display":"standalone",
+  "background_color":"#09090b", "theme_color":"#09090b",
+  "icons":[
+    {"src":"/watch-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"/watch-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"/watch-mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}
