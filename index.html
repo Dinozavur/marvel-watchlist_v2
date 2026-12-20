@@ -1,0 +1,127 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Marvel Watchlist</title><meta name="claude:search" content="Marvel movie tracker with accounts, TMDB data, dashboard and checklist.">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0c;--s:#16161a;--t:#eee;--m:#8a8a94;--r:#e62429}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px Inter,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(64px + env(safe-area-inset-bottom))}
+h1,h2,.bb{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:.04em;font-weight:400}
+header{display:flex;gap:12px;align-items:center;padding:12px 16px;background:#000;border-bottom:2px solid var(--r);position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:28px;flex:1}header h1 b{background:var(--r);padding:0 8px}
+button,select,input,textarea{font:inherit;background:var(--s);color:var(--t);border:1px solid #2c2c33;padding:8px 10px;border-radius:2px}button{cursor:pointer}button.p{background:var(--r);border-color:var(--r)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#000;border-top:1px solid #2c2c33;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;background:none;padding:14px 4px;color:var(--m)}nav button.on{color:#fff;box-shadow:inset 0 3px var(--r)}
+main{max-width:1200px;margin:auto;padding:16px;animation:in .35s}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.bar input{flex:1;min-width:140px}
+.sec{border-left:6px solid var(--c);margin:0 0 24px;padding-left:12px}.sec h2{color:var(--c);font-size:26px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--s);position:relative;cursor:pointer;transition:transform .2s}.card:hover{transform:translateY(-4px)}
+.card img,.ph{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#222}.ph{display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;color:var(--m)}
+.card.w{outline:2px solid #2fb344}.card .i{padding:8px;font-size:13px}.card .i small{color:var(--m)}
+.card .ck{position:absolute;top:6px;left:6px;width:26px;height:26px;accent-color:var(--r)}.fv{position:absolute;top:6px;right:6px;background:#000a;border:0;padding:4px 8px}
+.row{display:flex;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid #222}.row span:nth-child(2){flex:1;cursor:pointer}.row input{accent-color:var(--r);width:20px;height:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}.stat{background:var(--s);padding:14px;border-top:3px solid var(--r)}.stat b{font:36px 'Bebas Neue';display:block}
+.pb{height:8px;background:#2a2a30;margin:4px 0 12px}.pb i{display:block;height:100%;background:var(--c);transition:width .6s}
+dialog{background:#101013;color:var(--t);border:1px solid var(--r);max-width:640px;width:94vw;padding:0}dialog::backdrop{background:#000c}
+.hero{height:200px;background:#222 center/cover}.db{padding:16px;display:grid;gap:10px}
+.auth{max-width:340px;margin:12vh auto;display:grid;gap:10px;padding:16px}
+
+/* professional */
+:root{--bg:#09090b;--s:#131318;--s2:#1b1b22;--line:rgba(255,255,255,.07);--t:#f2f2f4;--m:#8b8b96;--r:#e23636}
+body{background:radial-gradient(1200px 500px at 50% -200px,#2a0d10 0,transparent 70%),var(--bg);-webkit-font-smoothing:antialiased}
+::selection{background:var(--r)}:focus-visible{outline:2px solid var(--r);outline-offset:2px}
+header{background:rgba(9,9,11,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:14px 20px}
+header h1{font-size:26px;letter-spacing:.08em}header h1 b{background:var(--r);border-radius:3px;padding:0 8px;margin-right:4px}
+button,select,input,textarea{border:1px solid var(--line);background:var(--s);border-radius:10px;padding:10px 14px;transition:.18s}
+button:hover,select:hover{background:var(--s2);border-color:rgba(255,255,255,.18)}
+button.p{background:var(--r);border-color:var(--r);font-weight:600}button.p:hover{filter:brightness(1.12);background:var(--r)}
+input:focus,select:focus,textarea:focus{border-color:var(--r);outline:0}
+nav{background:rgba(19,19,24,.88);backdrop-filter:blur(16px);border:1px solid var(--line);left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:16px;overflow:hidden;box-shadow:0 10px 40px #000a;padding:0;z-index:6}
+nav button{border:0;border-radius:0;background:none;padding:15px 4px;font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+nav button.on{background:none;color:#fff;box-shadow:inset 0 -3px var(--r)}
+@media(min-width:900px){nav{top:9px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:440px;border-radius:12px}nav button{padding:11px 4px}body{padding-bottom:40px}}
+main{padding:24px 20px}
+.bar{background:var(--s);border:1px solid var(--line);border-radius:14px;padding:10px;gap:8px;margin-bottom:28px}.bar input{background:var(--bg)}
+.sec{border:0;padding:0;margin-bottom:40px}.sec h2{display:flex;align-items:center;gap:12px;background:none;color:var(--t);font-size:30px;padding:0;margin:0 0 14px;border-radius:0}
+.sec h2::before{content:"";width:5px;height:26px;background:var(--c);border-radius:2px}.sec h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{gap:18px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:.25s}
+.card:hover{transform:translateY(-6px);border-color:var(--c,var(--r));box-shadow:0 18px 40px -12px #000}
+.card.w{outline:0;border-color:#2fb34488}.card.w img{filter:saturate(.7) brightness(.8)}
+.card .ck{appearance:none;-webkit-appearance:none;width:26px;height:26px;top:10px;left:10px;border-radius:50%;background:#000a;border:2px solid #fff8;padding:0;cursor:pointer;backdrop-filter:blur(4px)}
+.card .ck:checked{background:#2fb344 center/16px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E");border-color:#2fb344}
+.fv{background:#000a;border:0;border-radius:50%;width:30px;height:30px;padding:0;top:9px;right:9px;color:#ffd24a;backdrop-filter:blur(4px)}
+.card .i{padding:12px;font-weight:600;line-height:1.3}.card .i small{display:block;margin-top:4px;font-weight:400}
+.ph{background:linear-gradient(160deg,#22222b,#14141a);font:22px 'Bebas Neue';letter-spacing:.05em}
+.row{background:var(--s);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:6px;transition:.15s}.row:hover{background:var(--s2)}
+.row input{accent-color:var(--r);border-radius:4px}
+.hero{display:flex;align-items:center;gap:28px;background:linear-gradient(135deg,#2a0d10,var(--s) 60%);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:20px}
+.ring{--p:0;width:130px;height:130px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--r) calc(var(--p)*1%),#2a2a32 0);transition:.6s}
+.ring b{width:104px;height:104px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:38px 'Bebas Neue'}
+.hero h2{margin:0;font-size:36px}.hero p{margin:4px 0 0;color:var(--m)}
+.stats{gap:14px;margin-bottom:28px}.stat{background:var(--s);border:1px solid var(--line);border-radius:12px;border-top:0;color:var(--m);font-size:13px;text-transform:uppercase;letter-spacing:.06em}.stat b{color:var(--t);font-size:40px;letter-spacing:0;text-transform:none}
+.pb{height:6px;border-radius:3px;overflow:hidden;background:#24242b}
+main>h2{font-size:28px;margin:32px 0 12px}
+dialog{border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 30px 80px #000}dialog .hero{display:block;border:0;border-radius:0;padding:0;margin:0}
+.db{padding:22px;gap:14px}.db label{color:var(--m);display:flex;align-items:center;gap:10px}.db a{font-weight:600}
+.auth{background:var(--s);border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 30px 80px #000}
+@media(max-width:600px){.hero{flex-direction:column;text-align:center}main{padding:16px 14px}.grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+</style></head><body><div id="app"></div><dialog id="dlg"></dialog>
+<script>
+const CATS={p1:['Phase One','#e62429'],p2:['Phase Two','#1e88e5'],p3:['Phase Three','#8e44ad'],p4:['Phase Four','#00a99d'],p5:['Phase Five','#f28c28'],up:['Upcoming MCU Movies','#8bc34a'],sp:['Marvel Studios Special Presentations','#c62828'],sony:["Sony's Spider-Man Universe",'#2979c8'],xmen:['X-Men Movies (20th Century Fox)','#9c4dcc'],ot:['Other Marvel Movies (Not MCU)','#c8963c']};
+const RAW=`p1|Iron Man|2008|The Incredible Hulk|2008|Iron Man 2|2010|Thor|2011|Captain America: The First Avenger|2011|The Avengers|2012
+p2|Iron Man 3|2013|Thor: The Dark World|2013|Captain America: The Winter Soldier|2014|Guardians of the Galaxy|2014|Avengers: Age of Ultron|2015|Ant-Man|2015
+p3|Captain America: Civil War|2016|Doctor Strange|2016|Guardians of the Galaxy Vol. 2|2017|Spider-Man: Homecoming|2017|Thor: Ragnarok|2017|Black Panther|2018|Avengers: Infinity War|2018|Ant-Man and the Wasp|2018|Captain Marvel|2019|Avengers: Endgame|2019|Spider-Man: Far From Home|2019
+p4|Black Widow|2021|Shang-Chi and the Legend of the Ten Rings|2021|Eternals|2021|Spider-Man: No Way Home|2021|Doctor Strange in the Multiverse of Madness|2022|Thor: Love and Thunder|2022|Black Panther: Wakanda Forever|2022
+p5|Ant-Man and the Wasp: Quantumania|2023|Guardians of the Galaxy Vol. 3|2023|The Marvels|2023|Deadpool & Wolverine|2024|Captain America: Brave New World|2025|Thunderbolts*|2025|The Fantastic Four: First Steps|2025
+up|Avengers: Doomsday|TBA|Spider-Man: Brand New Day|TBA|Avengers: Secret Wars|TBA
+sp|Werewolf by Night|2022|The Guardians of the Galaxy Holiday Special|2022
+sony|Venom|2018|Venom: Let There Be Carnage|2021|Morbius|2022|Madame Web|2024|Kraven the Hunter|2024|Venom: The Last Dance|2024
+xmen|X-Men|2000|X2: X-Men United|2003|X-Men: The Last Stand|2006|X-Men Origins: Wolverine|2009|X-Men: First Class|2011|The Wolverine|2013|X-Men: Days of Future Past|2014|X-Men: Apocalypse|2016|Logan|2017|Dark Phoenix|2019|The New Mutants|2020
+ot|Blade|1998|Blade II|2002|Blade: Trinity|2004|Spider-Man|2002|Spider-Man 2|2004|Spider-Man 3|2007|The Amazing Spider-Man|2012|The Amazing Spider-Man 2|2014|Fantastic Four|2005|Fantastic Four: Rise of the Silver Surfer|2007|Fant4stic|2015`;
+const MOVIES=[];RAW.split('\n').forEach(l=>{const a=l.split('|'),c=a[0];for(let i=1;i<a.length;i+=2)MOVIES.push({k:c+'-'+MOVIES.length,c,t:a[i],y:a[i+1]})});
+const L={en:{dash:'Dashboard',all:'Movies',fav:'Favorites',total:'Total',watched:'Watched',left:'Remaining',done:'Complete',time:'Watch time',recent:'Recently watched',next:'Recommended next',up:'Upcoming',search:'Search…',reset:'Reset progress',confirm:'Reset ALL progress? This cannot be undone.',logout:'Log out',login:'Log in',reg:'Register',email:'Email',pw:'Password (8+ chars)',any:'All',unw:'Unwatched',rel:'Release order',rate:'Rating',az:'A–Z',note:'Notes',date:'Date watched',my:'My rating',trailer:'Watch trailer',err:'Failed',random:'Random pick',grid:'Grid/List'},
+bg:{dash:'Табло',all:'Филми',fav:'Любими',total:'Общо',watched:'Гледани',left:'Оставащи',done:'Завършено',time:'Време за гледане',recent:'Наскоро гледани',next:'Препоръчан следващ',up:'Предстоящи',search:'Търсене…',reset:'Нулирай прогреса',confirm:'Да нулирам ли ВСИЧКИ данни? Не може да се върне.',logout:'Изход',login:'Вход',reg:'Регистрация',email:'Имейл',pw:'Парола (8+ знака)',any:'Всички',unw:'Негледани',rel:'По дата на излизане',rate:'Рейтинг',az:'А–Я',note:'Бележки',date:'Дата на гледане',my:'Моя оценка',trailer:'Трейлър',err:'Грешка',random:'Случаен филм',grid:'Мрежа/Списък'}};
+let lang=localStorage.lang||'en',S={user:null,P:{},D:{},tab:'dash',q:'',cat:'',st:'',sort:'rel',list:false};
+const t=k=>L[lang][k],$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const api=async(p,o={})=>{const r=await fetch('/api/'+p,{headers:{'content-type':'application/json'},...o,body:o.body&&JSON.stringify(o.body)});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||r.status);return r.json()};
+const pr=k=>S.P[k]||{w:0,f:0,r:null,n:'',d:null};
+async function save(k,ch){const v={...pr(k),...ch};if(ch.w!==undefined)v.d=ch.w?new Date().toISOString().slice(0,10):null;S.P[k]=v;render();try{await api('progress/'+k,{method:'PUT',body:v})}catch{alert(t('err'))}}
+async function boot(){try{S.user=await api('me');(await api('progress')).forEach(x=>S.P[x.k]={w:x.w,f:x.f,r:x.r,n:x.n,d:x.d});render();fetchAll()}catch{S.user=null;render()}}
+async function fetchAll(){const q=[...MOVIES];let n=0;await Promise.all([1,2,3,4].map(async()=>{for(let m;m=q.shift();){try{S.D[m.k]=await api(`movie?k=${m.k}&q=${encodeURIComponent(m.t)}&y=${m.y}`)}catch{S.D[m.k]={found:false}}if(++n%6==0)render()}}));render()}
+function authView(){return`<form class="auth" id="af"><h1 class="bb" style="font-size:44px;margin:0"><b style="background:var(--r);padding:0 8px">MARVEL</b> WATCHLIST</h1><input name="e" type="email" placeholder="${t('email')}" required><input name="p" type="password" placeholder="${t('pw')}" minlength="8" required><button class="p" data-a="login">${t('login')}</button><button type="button" data-a="register">${t('reg')}</button><div id="ae" style="color:#f66"></div></form>`}
+function filt(){let a=MOVIES.filter(m=>(!S.cat||m.c==S.cat)&&(!S.q||m.t.toLowerCase().includes(S.q.toLowerCase()))&&(!S.st||(S.st=='w')==!!pr(m.k).w)&&(S.tab!='fav'||pr(m.k).f));
+ const ix=m=>MOVIES.indexOf(m);if(S.sort=='az')a.sort((x,y)=>x.t.localeCompare(y.t));if(S.sort=='rate')a.sort((x,y)=>(S.D[y.k]?.rating||0)-(S.D[x.k]?.rating||0));if(S.sort=='rel')a.sort((x,y)=>(x.y=='TBA')-(y.y=='TBA')||x.y-y.y||ix(x)-ix(y));return a}
+function card(m){const d=S.D[m.k]||{},p=pr(m.k);return`<div class="card ${p.w?'w':''}" style="--c:${CATS[m.c][1]}" data-o="${m.k}">${d.poster?`<img loading="lazy" src="${d.poster}" alt="">`:`<div class="ph">${esc(m.t)}</div>`}<input class="ck" type="checkbox" data-w="${m.k}" ${p.w?'checked':''}><button class="fv" data-f="${m.k}">${p.f?'★':'☆'}</button><div class="i">${esc(m.t)}<br><small>${m.y}${d.runtime?' · '+d.runtime+' min':''}${d.rating?' · ⭐'+d.rating:''}</small></div></div>`}
+function rowv(m){const d=S.D[m.k]||{},p=pr(m.k);return`<div class="row"><input type="checkbox" data-w="${m.k}" ${p.w?'checked':''}><span data-o="${m.k}">${esc(m.t)}</span><small>${m.y}${d.rating?' ⭐'+d.rating:''}</small><button data-f="${m.k}" style="border:0;background:none">${p.f?'★':'☆'}</button></div>`}
+function list(){const a=filt();let h=`<div class="bar"><input id="q" placeholder="${t('search')}" value="${esc(S.q)}"><select id="cat"><option value="">${t('any')}</option>${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${S.cat==k?'selected':''}>${v[0]}</option>`)}</select><select id="st"><option value="">${t('any')}</option><option value="w" ${S.st=='w'?'selected':''}>${t('watched')}</option><option value="u" ${S.st=='u'?'selected':''}>${t('unw')}</option></select><select id="so">${[['rel','rel'],['rate','rate'],['az','az']].map(([v,k])=>`<option value="${v}" ${S.sort==v?'selected':''}>${t(k)}</option>`)}</select><button id="vw">${t('grid')}</button><button id="rn">🎲 ${t('random')}</button></div>`;
+ if(S.sort!='rel'||S.q)return h+(S.list?a.map(rowv).join(''):`<div class="grid">${a.map(card).join('')}</div>`);
+ for(const[c,[n,col]]of Object.entries(CATS)){const x=a.filter(m=>m.c==c);if(x.length)h+=`<section class="sec" style="--c:${col}"><h2>${n}</h2>${S.list?x.map(rowv).join(''):`<div class="grid">${x.map(card).join('')}</div>`}</section>`}return h}
+function dash(){const w=MOVIES.filter(m=>pr(m.k).w),T=MOVIES.length,mins=w.reduce((s,m)=>s+(S.D[m.k]?.runtime||0),0),rec=w.filter(m=>pr(m.k).d).sort((a,b)=>pr(b.k).d.localeCompare(pr(a.k).d)).slice(0,5);
+ const nx=MOVIES.filter(m=>'p1p2p3p4p5'.includes(m.c)&&!pr(m.k).w)[0],ups=MOVIES.filter(m=>m.c=='up');
+ const pc=Math.round(w.length/T*100);
+ return`<div class="hero" style="margin-bottom:20px"><div class="ring" style="--p:${pc}"><b>${pc}%</b></div><div><h2>${t('dash')}</h2><p>${w.length} / ${T} · ${Math.floor(mins/60)}h ${mins%60}m</p></div></div><div class="stats"><div class="stat"><b>${T}</b>${t('total')}</div><div class="stat"><b>${w.length}</b>${t('watched')}</div><div class="stat"><b>${T-w.length}</b>${t('left')}</div><div class="stat"><b>${Math.round(w.length/T*100)}%</b>${t('done')}</div><div class="stat"><b>${Math.floor(mins/60)}h ${mins%60}m</b>${t('time')}</div></div>
+ ${Object.entries(CATS).map(([c,[n,col]])=>{const a=MOVIES.filter(m=>m.c==c),x=a.filter(m=>pr(m.k).w).length;return`<div style="--c:${col}">${n} — ${x}/${a.length}<div class="pb"><i style="width:${x/a.length*100}%"></i></div></div>`}).join('')}
+ <h2>${t('recent')}</h2>${rec.map(rowv).join('')||'—'}<h2>${t('next')}</h2>${nx?rowv(nx):'🎉'}<h2>${t('up')}</h2>${ups.map(m=>{const r=S.D[m.k]?.release,d=r?Math.ceil((new Date(r)-Date.now())/864e5):null;return`<div class="row"><span data-o="${m.k}">${esc(m.t)}</span><small>${r?r+(d>0?` · ${d}d`:''):'TBA'}</small></div>`}).join('')}
+ <p><button class="p" id="rs">${t('reset')}</button></p>`}
+function render(){const a=$('#app');if(!S.user){a.innerHTML=authView();return}
+ const keep=document.activeElement?.id,pos=keep==='q'?$('#q').selectionStart:0;
+ a.innerHTML=`<header><h1 class="bb"><b>MARVEL</b> WATCHLIST</h1><button id="lg">${lang.toUpperCase()}</button><button id="lo">${t('logout')}</button></header><main>${S.tab=='dash'?dash():list()}</main><nav>${[['dash','dash'],['all','all'],['fav','fav']].map(([k,l])=>`<button class="${S.tab==k?'on':''}" data-t="${k}">${t(l)}</button>`).join('')}</nav>`;
+ if(keep==='q'){const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}}
+function open(k){const m=MOVIES.find(x=>x.k==k),d=S.D[k]||{},p=pr(k),dl=$('#dlg');
+ dl.innerHTML=`<div class="hero" style="background-image:linear-gradient(transparent,#101013),url(${d.backdrop||''})"></div><div class="db"><h2 style="font-size:34px;margin:0">${esc(m.t)}</h2><small>${m.y}${d.runtime?' · '+d.runtime+' min':''}${d.rating?' · ⭐ '+d.rating+' TMDB':''}</small><p>${esc(d.overview||'')}</p>${d.trailer?`<a href="https://www.youtube.com/watch?v=${d.trailer}" target="_blank" rel="noopener" style="color:var(--r)">▶ ${t('trailer')}</a>`:''}
+ <label><input type="checkbox" id="dw" ${p.w?'checked':''}> ${t('watched')}</label><label>${t('date')} <input type="date" id="dd" value="${p.d||''}"></label><label>${t('my')} <select id="dr"><option value="">–</option>${[1,2,3,4,5,6,7,8,9,10].map(i=>`<option ${p.r==i?'selected':''}>${i}</option>`)}</select></label><textarea id="dn" rows="3" placeholder="${t('note')}">${esc(p.n)}</textarea><div style="display:flex;gap:8px"><button class="p" id="ds">OK</button><button id="dc">✕</button></div></div>`;
+ dl.showModal();$('#dc').onclick=()=>dl.close();$('#ds').onclick=()=>{const w=$('#dw').checked;save(k,{w,d:$('#dd').value||(w?new Date().toISOString().slice(0,10):null),r:+$('#dr').value||null,n:$('#dn').value});dl.close()}}
+document.addEventListener('click',async e=>{const g=s=>e.target.closest(s);let x;
+ if(x=g('[data-a]')){e.preventDefault();const f=$('#af');if(!f.reportValidity())return;try{await api(x.dataset.a,{method:'POST',body:{email:f.e.value,password:f.p.value}});boot()}catch(er){$('#ae').textContent=er.message}return}
+ if(x=g('[data-w]'))return save(x.dataset.w,{w:x.checked?1:0});
+ if(x=g('[data-f]')){e.stopPropagation();return save(x.dataset.f,{f:pr(x.dataset.f).f?0:1})}
+ if(x=g('[data-t]')){S.tab=x.dataset.t;return render()}
+ if(x=g('[data-o]'))return open(x.dataset.o);
+ if(g('#lo')){await api('logout',{method:'POST'});S.user=null;S.P={};return render()}
+ if(g('#lg')){lang=lang=='en'?'bg':'en';localStorage.lang=lang;return render()}
+ if(g('#vw')){S.list=!S.list;return render()}
+ if(g('#rn')){const u=filt().filter(m=>!pr(m.k).w),a=u.length?u:filt();if(a.length)open(a[Math.floor(Math.random()*a.length)].k);return}
+ if(g('#rs')&&confirm(t('confirm'))){await api('progress',{method:'DELETE'});S.P={};render()}});
+document.addEventListener('input',e=>{const i=e.target.id;if(i=='q'){S.q=e.target.value;render()}});
+document.addEventListener('change',e=>{const i=e.target.id,m={cat:'cat',st:'st',so:'sort'}[i];if(m){S[m]=e.target.value;render()}});
+boot();
+</script></body></html>
