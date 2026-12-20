@@ -102,6 +102,34 @@ dialog{border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shado
 .spotActions .tool{width:40px;padding:0}
 }
 @media(max-width:400px){.spotCopy{padding-inline:12px}.spotActions{gap:5px}.spotActions button.p,.spotActions a{padding:0 7px;font-size:12px}}
+.spotActions a{background:var(--r);border-color:transparent}
+.history{display:grid;gap:8px}
+.past{border-radius:13px;border:1px solid var(--line);background:var(--s);overflow:hidden;min-width:0}
+.past:has([aria-expanded=true]){border-color:#e2363660}
+.pastLine{display:flex;align-items:center;padding:0 10px 0 16px;gap:12px}
+.pastLine input{width:20px;height:20px;padding:0;margin:0;accent-color:#36c888;cursor:pointer;flex:none}
+.pastLine button{background:none;border:none;padding:0;min-height:54px}
+.pastLine button:focus-visible{outline-offset:-3px}
+.pastToggle{display:flex;align-items:center;gap:14px;flex:1;min-width:0;text-align:left}
+.pastToggle strong{flex:1;font-weight:600;overflow-wrap:anywhere;padding-block:10px}
+.pastToggle time{font-size:12px;color:#b1b1bd;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pastToggle:after{content:"";height:8px;width:8px;border:solid #aaaab5;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px 5px 0;transition:transform .2s;flex:none}
+.pastToggle[aria-expanded=true]:after{transform:rotate(225deg);border-color:var(--r);margin-bottom:-4px}
+.pastLine .pastStar{font-size:23px;width:40px;color:#aaaab5;flex:none}
+.pastStar[aria-pressed=true]{color:#ffd36c}
+.pastLine:hover{background:#ffffff05}
+.past .spot{min-height:260px;border:0;border-top:1px solid var(--line);border-radius:0;align-items:flex-end}
+.past .spotCopy{width:65%;padding:28px 32px;pointer-events:auto}
+.past .spot h3{font-size:clamp(34px,4vw,54px);margin:12px 0}
+.past .spotPhase{font-size:11px;color:#ddd;letter-spacing:.1em}
+.past .spotActions{margin-top:18px}
+.past .spotActions button{background:#18181ecc}
+.past .spotActions a,.past .spotActions button{min-height:40px}
+.pastNote{border-left:2px solid var(--r);padding-left:12px;color:#eee;font-size:14px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;margin:14px 0 0}
+.past .spotMeta{flex-wrap:wrap;gap:8px 14px}
+.past .spotMeta em{color:#ff9797;font-style:normal;font-weight:600}
+@media(max-width:760px){.past .spotCopy{width:100%;padding:145px 18px 20px}.past .spot{min-height:330px}.past .spot:after{background:linear-gradient(0deg,#101014 0%,#101014f5 42%,#10101480 67%,transparent 100%)}.pastLine{gap:8px;padding:0 4px 0 12px}.pastToggle{display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:10px 0!important}.pastToggle strong{padding:0}.pastToggle:after{grid-column:2;grid-row:1/3}.pastToggle time{grid-column:1}.past .spotActions{gap:8px}}
+@media(prefers-reduced-motion:no-preference){.pastPanel:not([hidden]){animation:in .22s ease-out}}
 </style></head><body><div id="app"></div><dialog id="dlg"></dialog>
 <script>
 const CATS={p1:['Phase One','#e62429'],p2:['Phase Two','#1e88e5'],p3:['Phase Three','#8e44ad'],p4:['Phase Four','#00a99d'],p5:['Phase Five','#f28c28'],up:['Upcoming MCU Movies','#8bc34a'],sp:['Marvel Studios Special Presentations','#c62828'],sony:["Sony's Spider-Man Universe",'#2979c8'],xmen:['X-Men Movies (20th Century Fox)','#9c4dcc'],ot:['Other Marvel Movies (Not MCU)','#c8963c']};
@@ -122,7 +150,7 @@ let lang=localStorage.lang||'en',S={user:null,P:{},D:{},tab:'dash',q:'',cat:'',s
 const t=k=>L[lang][k],$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const api=async(p,o={})=>{const r=await fetch('/api/'+p,{headers:{'content-type':'application/json'},...o,body:o.body&&JSON.stringify(o.body)});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||r.status);return r.json()};
 const pr=k=>S.P[k]||{w:0,f:0,r:null,n:'',d:null};
-async function save(k,ch){const v={...pr(k),...ch};if(ch.w!==undefined)v.d=ch.w?new Date().toISOString().slice(0,10):null;S.P[k]=v;render();try{await api('progress/'+k,{method:'PUT',body:v})}catch{alert(t('err'))}}
+async function save(k,ch){const v={...pr(k),...ch};if(ch.w!==undefined&&ch.d===undefined)v.d=ch.w?new Date().toISOString().slice(0,10):null;if(ch.w===0)v.d=null;S.P[k]=v;render();try{await api('progress/'+k,{method:'PUT',body:v})}catch{alert(t('err'))}}
 async function boot(){try{S.user=await api('me');(await api('progress')).forEach(x=>S.P[x.k]={w:x.w,f:x.f,r:x.r,n:x.n,d:x.d});restoreMovies();render();fetchAll()}catch{S.user=null;render()}}
 // Cache only public movie metadata in this tab, never user progress.
 const cacheKey=m=>'mw:movie:v2:'+JSON.stringify([m.k,m.t,m.y]);
@@ -137,12 +165,18 @@ function restoreMovies(){
 function patchMovie(m){
  const d=S.D[m.k];
  if(!d?.found)return;
- const spot=document.querySelector('.spot');
+ const recent=document.querySelector('#past-'+m.k);
+ if(recent && expandedMovie===m.k && !recent.hidden){
+  const focus=recent.contains(document.activeElement)?document.activeElement.tagName:null;
+  recent.innerHTML=pastBanner(m);
+  if(focus)recent.querySelector(focus)?.focus({preventScroll:true});
+ }
+ const spot=document.querySelector('[data-next]');
  if(spot?.dataset?.next===m.k){
   const active=spot.contains(document.activeElement)?document.activeElement:null;
-  const selector=active?.hasAttribute('data-f')?'[data-f]':active?.hasAttribute('data-complete')?'[data-complete]':'.p';
+  const selector=active?.hasAttribute('data-f')?'[data-f]':active?.hasAttribute('data-complete')?'[data-complete]':active?.matches('a')?'a':'.spotHit';
   spot.outerHTML=spotlight(m);
-  if(active)document.querySelector('.spot '+selector)?.focus({preventScroll:true});
+  if(active)document.querySelector('[data-next] '+selector)?.focus({preventScroll:true});
  }
  for(const el of document.querySelectorAll('main [data-o="'+m.k+'"]')){
   if(el.closest('.spot'))continue;
@@ -233,13 +267,13 @@ function spotlight(m){
  const duration=d.runtime?Math.floor(d.runtime/60)+(bg?' ч ':'h ')+d.runtime%60+(bg?' мин':'m'):'';
  return `<article class="spot" data-next="${m.k}" aria-label="${esc(m.t)}">
  <div class="spotArt">${art?`<img alt="" fetchpriority="high" class="${d.backdrop?'':'cover'}" src="${esc(art)}" data-fallback="${esc(d.poster||'')}">`:''}</div>
- <button class="spotHit" data-o="${m.k}" aria-label="${details}: ${esc(m.t)}" tabindex="-1"></button>
+ <button class="spotHit" data-o="${m.k}" aria-label="${details}: ${esc(m.t)}"></button>
  <div class="spotCopy">
  <div class="spotPhase">${bg?'Фаза '+m.c.slice(1):CATS[m.c][0]} · ${phase.indexOf(m)+1} / ${phase.length}</div>
  <h3>${esc(m.t)}</h3>
  <div class="spotMeta"><span>${esc(m.y)}</span>${duration?`<span>${duration}</span>`:''}${d.rating?`<b>★ ${Number(d.rating).toFixed(1)}</b>`:''}</div>
  <div class="spotActions">
- <button class="p" data-o="${m.k}">${details} ›</button>
+
  ${d.trailer?`<a href="https://www.youtube.com/watch?v=${encodeURIComponent(d.trailer)}" target="_blank" rel="noopener">${t('trailer')}</a>`:''}
  <button class="tool" data-f="${m.k}" aria-pressed="${fav}" title="${favorite}" aria-label="${favorite}">${fav?'★':'☆'}</button>
  <button class="tool" data-complete="${m.k}" title="${watch}" aria-label="${watch}">✓</button>
@@ -252,12 +286,58 @@ document.addEventListener('error',e=>{
  if(fallback && img.getAttribute('src')!==fallback){img.classList.add('cover');img.src=fallback}
  else img.remove();
 },true);
+let expandedMovie=null;
+function pastBanner(m){
+ const d=S.D[m.k]||{},p=pr(m.k),bg=lang==='bg',art=d.backdrop||d.poster;
+ const phase=bg&&/^p[1-5]$/.test(m.c)?'Фаза '+m.c.slice(1):CATS[m.c][0];
+ return `<article class="spot rewind">
+ <div class="spotArt">${art?`<img alt="" class="${d.backdrop?'':'cover'}" src="${esc(art)}" data-fallback="${esc(d.poster||'')}">`:''}</div>
+ <div class="spotCopy">
+ <div class="spotPhase">${esc(phase)}</div>
+ <h3>${esc(m.t)}</h3>
+ <div class="spotMeta"><span>${esc(m.y)}</span>
+ ${d.runtime?`<span>${Number(d.runtime)} ${bg?'мин':'min'}</span>`:''}
+ ${d.rating?`<b>★ ${Number(d.rating).toFixed(1)} TMDB</b>`:''}
+ ${p.r?`<em>${t('my')} · ${Number(p.r)}/10</em>`:''}</div>
+ ${p.n||d.overview?`<p class="pastNote">${p.n?'“'+esc(p.n)+'”':esc(d.overview)}</p>`:''}
+ <div class="spotActions">
+ ${d.trailer?`<a href="https://www.youtube.com/watch?v=${encodeURIComponent(d.trailer)}" target="_blank" rel="noopener">${t('trailer')}</a>`:''}
+ <button data-o="${m.k}">${bg?'Оценка и бележки':'Rating & notes'}</button>
+ </div></div></article>`;
+}
+function pastRow(m){
+ const p=pr(m.k),bg=lang==='bg',show=expandedMovie===m.k;
+ const date=new Date(p.d+'T00:00:00');
+ const label=Number.isNaN(date.getTime())?'':date.toLocaleDateString(bg?'bg-BG':'en-GB',{day:'numeric',month:'short',year:'numeric'});
+ return `<div class="past"><div class="pastLine">
+ <input type="checkbox" checked data-w="${m.k}" aria-label="${t('watched')}: ${esc(m.t)}">
+ <button class="pastToggle" data-past="${m.k}" aria-expanded="${show}" aria-controls="past-${m.k}"><strong>${esc(m.t)}</strong><time datetime="${esc(p.d)}">${esc(label)}</time></button>
+ <button class="pastStar" data-f="${m.k}" aria-label="${t('fav')}: ${esc(m.t)}" aria-pressed="${!!p.f}">${p.f?'★':'☆'}</button>
+ </div><div class="pastPanel" id="past-${m.k}" ${show?'':'hidden'}>${show?pastBanner(m):''}</div></div>`;
+}
+function togglePast(btn){
+ const k=btn.dataset.past;
+ const wasOpen=expandedMovie===k;
+ const old=document.querySelector('.pastToggle[aria-expanded="true"]');
+ if(old){
+  const box=document.getElementById(old.getAttribute('aria-controls'));
+  old.setAttribute('aria-expanded','false');box.hidden=true;box.replaceChildren();
+ }
+ expandedMovie=wasOpen?null:k;
+ if(!wasOpen){
+  const box=document.getElementById('past-'+k);
+  box.innerHTML=pastBanner(MOVIES.find(m=>m.k===k));
+  box.hidden=false;btn.setAttribute('aria-expanded','true');
+  if(btn.getBoundingClientRect().top<80)btn.scrollIntoView({block:'center'});
+ }
+}
 function dash(){const w=MOVIES.filter(m=>pr(m.k).w),T=MOVIES.length,mins=w.reduce((s,m)=>s+(S.D[m.k]?.runtime||0),0),rec=w.filter(m=>pr(m.k).d).sort((a,b)=>pr(b.k).d.localeCompare(pr(a.k).d)).slice(0,5);
+ if(!rec.some(m=>m.k===expandedMovie))expandedMovie=null;
  const nx=nextMovie(),ups=MOVIES.filter(m=>m.c=='up');
  const pc=Math.round(w.length/T*100);
  return`<div class="hero" style="margin-bottom:20px"><div class="ring" style="--p:${pc}"><b>${pc}%</b></div><div><h2>${t('dash')}</h2><p>${w.length} / ${T} · ${Math.floor(mins/60)}h ${mins%60}m</p></div></div><div class="stats"><div class="stat"><b>${T}</b>${t('total')}</div><div class="stat"><b>${w.length}</b>${t('watched')}</div><div class="stat"><b>${T-w.length}</b>${t('left')}</div><div class="stat"><b>${Math.round(w.length/T*100)}%</b>${t('done')}</div><div class="stat"><b>${Math.floor(mins/60)}h ${mins%60}m</b>${t('time')}</div></div>
  ${Object.entries(CATS).map(([c,[n,col]])=>{const a=MOVIES.filter(m=>m.c==c),x=a.filter(m=>pr(m.k).w).length;return`<div style="--c:${col}">${n} — ${x}/${a.length}<div class="pb"><i style="width:${x/a.length*100}%"></i></div></div>`}).join('')}
- <h2>${t('recent')}</h2>${rec.map(rowv).join('')||'—'}<h2>${t('next')}</h2>${nx?spotlight(nx):'🎉'}<h2>${t('up')}</h2>${ups.map(m=>{const r=S.D[m.k]?.release,d=r?Math.ceil((new Date(r)-Date.now())/864e5):null;return`<div class="row"><span data-o="${m.k}">${esc(m.t)}</span><small>${r?esc(r)+(d>0?` · ${d}d`:''):'TBA'}</small></div>`}).join('')}
+ <h2>${t('recent')}</h2><div class="history">${rec.map(pastRow).join('')||'—'}</div><h2>${t('next')}</h2>${nx?spotlight(nx):'🎉'}<h2>${t('up')}</h2>${ups.map(m=>{const r=S.D[m.k]?.release,d=r?Math.ceil((new Date(r)-Date.now())/864e5):null;return`<div class="row"><span data-o="${m.k}">${esc(m.t)}</span><small>${r?esc(r)+(d>0?` · ${d}d`:''):'TBA'}</small></div>`}).join('')}
  <p><button class="p" id="rs">${t('reset')}</button></p>`}
 let previousTab=null;
 function render(){const a=$('#app');if(!S.user){previousTab=null;a.innerHTML=authView();return}
@@ -272,12 +352,13 @@ function open(k){const m=MOVIES.find(x=>x.k==k),d=S.D[k]||{},p=pr(k),dl=$('#dlg'
  dl.showModal();$('#dc').onclick=()=>dl.close();$('#ds').onclick=()=>{const w=$('#dw').checked;save(k,{w,d:$('#dd').value||(w?new Date().toISOString().slice(0,10):null),r:+$('#dr').value||null,n:$('#dn').value});dl.close()}}
 document.addEventListener('click',async e=>{const g=s=>e.target.closest(s);let x;
  if(x=g('[data-a]')){e.preventDefault();const f=$('#af');if(!f.reportValidity())return;try{await api(x.dataset.a,{method:'POST',body:{email:f.e.value,password:f.p.value}});boot()}catch(er){$('#ae').textContent=er.message}return}
+ if(x=g('[data-past]'))return togglePast(x);
  if(x=g('[data-complete]'))return save(x.dataset.complete,{w:1});
  if(x=g('[data-w]'))return save(x.dataset.w,{w:x.checked?1:0});
  if(x=g('[data-f]')){e.stopPropagation();return save(x.dataset.f,{f:pr(x.dataset.f).f?0:1})}
  if(x=g('[data-t]')){S.tab=x.dataset.t;return render()}
  if(x=g('[data-o]'))return open(x.dataset.o);
- if(g('#lo')){await api('logout',{method:'POST'});generation++;S.user=null;S.P={};S.D={};return render()}
+ if(g('#lo')){await api('logout',{method:'POST'});generation++;expandedMovie=null;S.user=null;S.P={};S.D={};return render()}
  if(g('#lg')){lang=lang=='en'?'bg':'en';localStorage.lang=lang;return render()}
  if(g('#vw')){S.list=!S.list;return render()}
  if(g('#rn')){const u=filt().filter(m=>!pr(m.k).w),a=u.length?u:filt();if(a.length)open(a[Math.floor(Math.random()*a.length)].k);return}
