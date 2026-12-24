@@ -174,7 +174,65 @@ header{top:env(safe-area-inset-top)}
 @media(max-width:899px){nav{left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right))}}
 @media(max-width:600px){input,textarea,select{font-size:16px}}
 }
+/* Movie action bar and watch dialog */
+.spotActions{container-type:inline-size}
+.spotActions button.watchBtn,.past .spotActions button.watchBtn{
+ background:#f6f6f8;color:#101014;border-color:transparent;gap:7px
+}
+.watchBtn svg,.watchLink svg,#watchClose svg{flex:none}
+.spotActions button.watchBtn:hover{background:#fff;box-shadow:0 3px 14px #0004}
+.spotActions:has(.watchBtn)>*{min-height:44px;white-space:nowrap}
+@container (max-width:590px){
+ .rewind .spotActions>*{flex:1 1 auto;padding-inline:9px;font-size:13px}
+ .rewind .spotActions button[data-o]{order:-1}
+ .rewind .spotActions button.watchBtn{order:-2;flex-basis:calc(100% - 180px)}
+}
+@container (max-width:530px){
+ .spotActions>*:is(a,button):not(.tool){flex-grow:1;padding-inline:9px;font-size:13px}
+ .spotActions:has(.tool) .watchBtn{order:-2;flex-basis:calc(100% - 112px)}
+ .spotActions:has(.tool) .tool{order:-1}
+}
+@container (max-width:430px){
+ .db .spotActions:has(a:not(.lb)) .watchBtn{flex-basis:100%}
+}
+@container (max-width:300px){
+ .spotActions>*:is(a,button):not(.tool){font-size:12px;padding-inline:6px;gap:5px}
+}
+#watchDialog{width:min(420px,calc(100vw - 28px));max-height:90vh;max-height:90dvh;
+ overflow:auto;overscroll-behavior:contain;border:1px solid #ffffff23;
+ border-radius:20px;background:#131318;box-shadow:0 24px 80px #000a}
+#watchDialog::backdrop{background:#040409be;backdrop-filter:blur(5px)}
+html:has(#watchDialog[open]){overflow:hidden}
+.watchHead{position:relative;isolation:isolate;padding:26px 22px 19px;
+ background:radial-gradient(ellipse at 86% 0%,#79232b,transparent 71%),linear-gradient(180deg,#291519,#131318)}
+.watchHead img,.watchHead:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.watchHead:after{content:"";z-index:-1;background:linear-gradient(0deg,#131318 0%,#131318cf 28%,#13131844 100%),linear-gradient(90deg,#09090ba6,transparent)}
+.watchHead:has(img){padding-top:62px}
+.watchKicker{display:flex;align-items:center;gap:9px;font-size:11px;line-height:18px;font-weight:600;
+ letter-spacing:.14em;color:#ffe9ea;text-transform:uppercase;margin-right:34px}
+.watchKicker:before{content:"";height:3px;width:23px;background:#ff4c53;border-radius:4px}
+#watchName{margin:13px 0 6px;font-size:clamp(26px,7vw,36px);line-height:1.04;overflow-wrap:anywhere;letter-spacing:.02em;text-wrap:balance;color:#fff}
+.watchMeta{color:#c3c3cf;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+#watchClose{display:grid;place-items:center;position:absolute;right:10px;top:10px;width:40px;height:40px;
+ padding:0;background:#101014aa;border:1px solid #ffffff38;border-radius:50%;color:#fff}
+#watchClose:hover{background:#33333d}
+.watchBody{padding:0 22px 20px;display:grid;gap:10px}
+.watchBody p{margin:0 0 4px;color:#ceced7;line-height:1.45;font-size:14px}
+.watchLink{display:flex;gap:12px;align-items:center;min-height:50px;padding:12px 15px;
+ background:#1e1e25;border:1px solid #ffffff1a;border-radius:12px;text-decoration:none;
+ color:#f6f6fb;font-size:14px;font-weight:600;transition:background .16s}
+.watchLink:hover{background:#2a2a34}
+.watchLink>span{flex:1;line-height:1.32}
+.watchLink>svg:last-child{opacity:.82}
+.watchLink.direct{background:#d32e34;border-color:#ff858530;color:#fff;min-height:58px;font-size:16px}
+.watchLink.direct:hover{background:#e4383e}
+.watchLink small{display:block;font-weight:400;font-size:12px;margin-top:3px}
+@media(max-width:380px){
+ .watchHead{padding-inline:16px}.watchBody{padding:0 16px 16px}.watchLink{padding-inline:12px;gap:9px}
+}
+@media(prefers-reduced-motion:no-preference){#watchDialog[open]{animation:in .18s ease-out}}
 </style></head><body><div id="app"></div><dialog id="dlg"></dialog>
+<dialog id="watchDialog" aria-labelledby="watchName"></dialog>
 <script>
 const CATS={p1:['Phase One','#e62429'],p2:['Phase Two','#1e88e5'],p3:['Phase Three','#8e44ad'],p4:['Phase Four','#00a99d'],p5:['Phase Five','#f28c28'],up:['Upcoming MCU Movies','#8bc34a'],sp:['Marvel Studios Special Presentations','#c62828'],sony:["Sony's Spider-Man Universe",'#2979c8'],xmen:['X-Men Movies (20th Century Fox)','#9c4dcc'],ot:['Other Marvel Movies (Not MCU)','#c8963c']};
 const RAW=`p1|Iron Man|2008|The Incredible Hulk|2008|Iron Man 2|2010|Thor|2011|Captain America: The First Avenger|2011|The Avengers|2012
@@ -230,7 +288,7 @@ function patchMovie(m){
  const spot=document.querySelector('[data-next]');
  if(spot?.dataset?.next===m.k){
   const active=spot.contains(document.activeElement)?document.activeElement:null;
-  const selector=active?.hasAttribute('data-f')?'[data-f]':active?.hasAttribute('data-complete')?'[data-complete]':active?.matches('a')?'a':'.spotHit';
+  const selector=active?.hasAttribute('data-watch')?'[data-watch]':active?.hasAttribute('data-f')?'[data-f]':active?.hasAttribute('data-complete')?'[data-complete]':active?.matches('a')?'a':'.spotHit';
   spot.outerHTML=spotlight(m);
   if(active)document.querySelector('[data-next] '+selector)?.focus({preventScroll:true});
  }
@@ -304,6 +362,7 @@ function sortLoaded(){
 function resetView(){
  generation++;expandedMovie=null;previousTab=null;
  S={user:null,P:{},D:{},tab:'dash',q:'',cat:'',st:'',sort:'rel',list:false};
+ if(watchDialog.open)watchDialog.close();
  const dlg=$('#dlg');
  if(dlg.open)dlg.close();
  dlg.replaceChildren();
@@ -349,13 +408,166 @@ function list(){const a=filt();let h=`<div class="bar"><input id="q" placeholder
 function nextMovie(){
  return MOVIES.find(m=>/^p[1-5]$/.test(m.c)&&!pr(m.k).w);
 }
+// Direct pages matched by title and year. An empty URL enables both searches.
+// Keep these independent of D1 progress IDs and TMDB's loading order.
+const watchSources = new Map([
+ ["Iron Man|2008",{"bg":"Железният човек","url":"https://zenoplay.to/movie/zhelezniyat-chovek-2008/"}],
+ ["The Incredible Hulk|2008",{"bg":"Невероятният Хълк","url":"https://zenoplay.to/movie/neveroyatniyat-halk-2008/"}],
+ ["Iron Man 2|2010",{"bg":"Железният човек 2","url":"https://zenoplay.to/movie/zhelezniyat-chovek-2-2010/"}],
+ ["Thor|2011",{"bg":"Тор: Богът на гръмотевиците","url":"https://zenoplay.to/movie/tor-bogat-na-gramotevicite-2011/"}],
+ ["Captain America: The First Avenger|2011",{"bg":"Капитан Америка: Първият отмъстител","url":"https://zenoplay.to/movie/kapitan-amerika-parviyat-otmastitel-2011/"}],
+ ["The Avengers|2012",{"bg":"Отмъстителите","url":"https://zenoplay.to/movie/otmastitelite-2012/"}],
+ ["Iron Man 3|2013",{"bg":"Железният човек 3","url":"https://zenoplay.to/movie/zhelezniyat-chovek-3-2013/"}],
+ ["Thor: The Dark World|2013",{"bg":"Тор: Светът на мрака","url":"https://zenoplay.to/movie/tor-svetat-na-mraka-2013/"}],
+ ["Captain America: The Winter Soldier|2014",{"bg":"Капитан Америка: Завръщането на първия отмъстител","url":"https://zenoplay.to/movie/kapitan-amerika-zavrashtaneto-na-parviya-otmastitel-2014/"}],
+ ["Guardians of the Galaxy|2014",{"bg":"Пазители на Галактиката","url":"https://zenoplay.to/movie/paziteli-na-galaktikata-2014/"}],
+ ["Avengers: Age of Ultron|2015",{"bg":"Отмъстителите: Ерата на Ултрон","url":"https://zenoplay.to/movie/otmastitelite-erata-na-ultron-2015/"}],
+ ["Ant-Man|2015",{"bg":"Ант-Мен","url":"https://zenoplay.to/movie/ant-men-2015/"}],
+ ["Captain America: Civil War|2016",{"bg":"Капитан Америка: Войната на героите","url":"https://zenoplay.to/movie/kapitan-amerika-voinata-na-geroite-2016/"}],
+ ["Doctor Strange|2016",{"bg":"Доктор Стрейндж","url":"https://zenoplay.to/movie/doktor-streindj-2016/"}],
+ ["Guardians of the Galaxy Vol. 2|2017",{"bg":"Пазители на Галактиката Vol. 2","url":"https://zenoplay.to/movie/paziteli-na-galaktikata-vol-2-2017/"}],
+ ["Spider-Man: Homecoming|2017",{"bg":"Спайдър-мен: Завръщане у дома","url":"https://zenoplay.to/movie/spaidar-men-zavrashtane-u-doma-2017/"}],
+ ["Thor: Ragnarok|2017",{"bg":"Тор: Рагнарок","url":"https://zenoplay.to/movie/tor-ragnarok-2017/"}],
+ ["Black Panther|2018",{"bg":"Черната пантера","url":"https://zenoplay.to/movie/chernata-pantera-2018/"}],
+ ["Avengers: Infinity War|2018",{"bg":"Отмъстителите: Война без край","url":"https://zenoplay.to/movie/otmastitelite-voina-bez-krai-2018/"}],
+ ["Ant-Man and the Wasp|2018",{"bg":"Ант-Мен и Осата","url":"https://zenoplay.to/movie/ant-men-i-osata-2018/"}],
+ ["Captain Marvel|2019",{"bg":"Капитан Марвел","url":"https://zenoplay.to/movie/kapitan-marvel-2019/"}],
+ ["Avengers: Endgame|2019",{"bg":"Отмъстителите: Краят","url":"https://zenoplay.to/movie/otmastitelite-krayat-2019/"}],
+ ["Spider-Man: Far From Home|2019",{"bg":"Спайдър-мен: Далече от дома","url":"https://zenoplay.to/movie/spaidar-men-daleche-ot-doma-2019/"}],
+ ["Black Widow|2021",{"bg":"Черната вдовица","url":"https://zenoplay.to/movie/chernata-vdovica-2021/"}],
+ ["Shang-Chi and the Legend of the Ten Rings|2021",{"bg":"Шан-Чи и легендата за десетте пръстена","url":"https://zenoplay.to/movie/shan-chi-i-legendata-za-desette-prastena-2021/"}],
+ ["Eternals|2021",{"bg":"Вечните","url":"https://playtube.tv/watch/вечните-2021-бг-субтитри_8kCgotz5dlymKpT.html"}],
+ ["Spider-Man: No Way Home|2021",{"bg":"Спайдър-Мен: Няма път към дома","url":"https://zenoplay.to/movie/spaidar-men-nyama-pat-kam-doma-2021/"}],
+ ["Doctor Strange in the Multiverse of Madness|2022",{"bg":"Доктор Стрейндж в мултивселената на лудостта","url":"https://zenoplay.to/movie/doktor-streindj-v-multivselenata-na-ludostta-2022/"}],
+ ["Thor: Love and Thunder|2022",{"bg":"Тор: Любов и гръмотевици","url":"https://zenoplay.to/movie/tor-lyubov-i-gramotevici-2022/"}],
+ ["Black Panther: Wakanda Forever|2022",{"bg":"Черната пантера: Уаканда завинаги","url":"https://zenoplay.to/movie/chernata-pantera-uakanda-zavinagi-2022/"}],
+ ["Ant-Man and the Wasp: Quantumania|2023",{"bg":"Ант-Мен и Осата: Квантомания","url":"https://zenoplay.to/movie/ant-men-i-osata-kvantomaniya-2023/"}],
+ ["Guardians of the Galaxy Vol. 3|2023",{"bg":"Пазители на Галактиката Vol. 3","url":"https://zenoplay.to/movie/paziteli-na-galaktikata-vol-3-2023/"}],
+ ["The Marvels|2023",{"bg":"Капитан Марвел 2","url":"https://zenoplay.to/movie/kapitan-marvel-2-2023/"}],
+ ["Deadpool & Wolverine|2024",{"bg":"Дедпул и Върколака","url":"https://zenoplay.to/movie/dedpul-i-varkolaka-2024/"}],
+ ["Captain America: Brave New World|2025",{"bg":"Капитан Америка: Нов свят","url":"https://zenoplay.to/movie/kapitan-amerika-nov-svyat-2025/"}],
+ ["Thunderbolts*|2025",{"bg":"Тъндърболтс / Гръмотевиците","url":"https://zenoplay.to/movie/tandarbolts-2025/"}],
+ ["The Fantastic Four: First Steps|2025",{"bg":"Фантастичната Четворка: Първи стъпки","url":"https://zenoplay.to/movie/fantastichnata-chetvorka-parvi-stapki-2025/"}],
+ ["Avengers: Doomsday|2026",{"bg":""}],
+ ["Spider-Man: Brand New Day|2026",{"bg":"Спайдър-мен: Нов ден","url":"https://zenoplay.to/movie/spaidar-men-nov-den-2026/"}],
+ ["Avengers: Secret Wars|TBA",{"bg":""}],
+ ["Werewolf by Night|2022",{"bg":"Върколак през нощта","url":"https://playtube.tv/watch/върколак-през-нощта-в-цвят-2022-2023-бг-субтитри_nTdwYQV6QtjGcVf.html","color":true}],
+ ["The Guardians of the Galaxy Holiday Special|2022",{"bg":"Пазители на Галактиката: Коледният филм","url":"https://playtube.tv/watch/пазители-на-галактиката-коледният-филм-2022-бг-субтитри_41NyNu4zw1NULo5.html"}],
+ ["Venom|2018",{"bg":"Венъм","url":"https://zenoplay.to/movie/venam-2018/"}],
+ ["Venom: Let There Be Carnage|2021",{"bg":"Венъм 2: Време е за Карнидж","url":"https://zenoplay.to/movie/venam-2-vreme-e-za-karnidj-2021/"}],
+ ["Morbius|2022",{"bg":"Морбиус","url":"https://playtube.tv/watch/морбиус-2022-бг-субс_kljUuEaZQiKjS77.html"}],
+ ["Madame Web|2024",{"bg":"Мадам Уеб"}],
+ ["Kraven the Hunter|2024",{"bg":"Крейвън Ловеца","url":"https://zenoplay.to/movie/kreivan-loveca-2024/"}],
+ ["Venom: The Last Dance|2024",{"bg":"Венъм: Последният танц","url":"https://zenoplay.to/movie/venam-posledniyat-tanc-2024/"}],
+ ["X-Men|2000",{"bg":"Х-Мен","url":"https://zenoplay.to/movie/x-men-2000/"}],
+ ["X2: X-Men United|2003",{"bg":"Х-Мен 2","url":"https://zenoplay.to/movie/x-men-2-2003/"}],
+ ["X-Men: The Last Stand|2006",{"bg":"Х-Мен: Последният сблъсък","url":"https://zenoplay.to/movie/x-men-posledniyat-sblasak-2006/"}],
+ ["X-Men Origins: Wolverine|2009",{"bg":"Х-Мен Началото: Върколак","url":"https://zenoplay.to/movie/x-men-nachaloto-varkolak-2009/"}],
+ ["X-Men: First Class|2011",{"bg":"Х-Мен: Първа вълна","url":"https://zenoplay.to/movie/x-men-parva-valna-2011/"}],
+ ["The Wolverine|2013",{"bg":"Върколакът","url":"https://zenoplay.to/movie/varkolakat-2013/"}],
+ ["X-Men: Days of Future Past|2014",{"bg":"Х-Мен: Дни на отминалото бъдеще","url":"https://zenoplay.to/movie/x-men-dni-na-otminaloto-badeshte-2014/"}],
+ ["X-Men: Apocalypse|2016",{"bg":"Х-Мен: Апокалипсис","url":"https://zenoplay.to/movie/x-men-apokalipsis-2016/"}],
+ ["Logan|2017",{"bg":"Логан: Върколакът","url":"https://zenoplay.to/movie/logan-varkolakat-2017/"}],
+ ["Dark Phoenix|2019",{"bg":"Х-Мен: Тъмния феникс","url":"https://zenoplay.to/movie/x-men-tamniya-fenix-2019/"}],
+ ["The New Mutants|2020",{"bg":"Новите мутанти","url":"https://zenoplay.to/movie/novite-mutanti-2020/"}],
+ ["Blade|1998",{"bg":"Блейд","url":"https://zenoplay.to/movie/bleid-1998/"}],
+ ["Blade II|2002",{"bg":"Блейд 2","url":"https://zenoplay.to/movie/bleid-2-2002/"}],
+ ["Blade: Trinity|2004",{"bg":"Блейд: Троица","url":"https://zenoplay.to/movie/bleid-troica-2004/"}],
+ ["Spider-Man|2002",{"bg":"Спайдър-мен","url":"https://zenoplay.to/movie/spaidar-men-2002/"}],
+ ["Spider-Man 2|2004",{"bg":"Спайдър-мен 2","url":"https://zenoplay.to/movie/spaidar-men-2-2004/"}],
+ ["Spider-Man 3|2007",{"bg":"Спайдър-мен 3","url":"https://zenoplay.to/movie/spaidar-men-3-2007/"}],
+ ["The Amazing Spider-Man|2012",{"bg":"Невероятният Спайдър-мен","url":"https://zenoplay.to/movie/neveroyatniyat-spaidar-men-2012/"}],
+ ["The Amazing Spider-Man 2|2014",{"bg":"Невероятният Спайдър-мен 2","url":"https://zenoplay.to/movie/neveroyatniyat-spaidar-men-2-2014/"}],
+ ["Fantastic Four|2005",{"bg":"Фантастичната четворка","url":"https://zenoplay.to/movie/fantastichnata-chetvorka-2005/"}],
+ ["Fantastic Four: Rise of the Silver Surfer|2007",{"bg":"Фантастичната четворка и Сребърния сърфист","url":"https://zenoplay.to/movie/fantastichnata-chetvorka-i-srebarniya-sarfist-2007/"}],
+ ["Fant4stic|2015",{"bg":"Фантастичната четворка","url":"https://zenoplay.to/movie/fantastichnata-chetvorka-2015/"}]
+]);
+const watchIcons={
+ play:'<path fill="currentColor" stroke="none" d="M6 4.7A1.5 1.5 0 0 1 8.3 3.4l12 7.3a1.5 1.5 0 0 1 0 2.6l-12 7.3A1.5 1.5 0 0 1 6 19.3Z"/>',
+ search:'<circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/>',
+ arrow:'<path d="M5 19 19 5M6 5h13v13"/>',
+ close:'<path d="M6 6l12 12M6 18 18 6"/>'
+};
+function watchIcon(name,size=18){
+ return `<svg width="${size}" height="${size}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${watchIcons[name]}</svg>`;
+}
+function watchButton(m){
+ const label=lang==='bg'?'Гледай':'Watch';
+ return `<button type="button" class="watchBtn" data-watch="${esc(m.k)}" aria-haspopup="dialog" aria-controls="watchDialog" aria-label="${label} · ${esc(m.t)}">${watchIcon('play',16)}${label}</button>`;
+}
+const watchDialog=$('#watchDialog');
+function showWatch(btn){
+ const m=MOVIES.find(movie=>movie.k===btn.dataset.watch);
+ if(!m||watchDialog.open)return;
+ const bg=lang==='bg', d=S.D[m.k]||{};
+ const source=watchSources.get(m.t+'|'+m.y)||{};
+ const year=m.y==='TBA'?(bg?'Предстоящ':'Upcoming'):m.y;
+ const title=bg&&source.bg?source.bg:m.t;
+ const otherTitle=bg&&source.bg?m.t:'';
+ const meta=[year,d.runtime?Number(d.runtime)+(bg?' мин':' min'):'',otherTitle].filter(Boolean).join(' · ');
+ const zeno='ZenoPlay',tube='PlayTube';
+ const direct=source.url?.startsWith('https://zenoplay.to/movie/')?zeno:
+              source.url?.startsWith('https://playtube.tv/watch/')?tube:null;
+ const lookup={
+  [zeno]:'https://zenoplay.to/?s='+encodeURIComponent(m.t),
+  [tube]:'https://playtube.tv/search?keyword='+encodeURIComponent((source.bg||m.t)+(m.y==='TBA'?'':' '+m.y))
+ };
+ function link(provider){
+  const found=provider===direct;
+  const href=found?source.url:lookup[provider];
+  const label=(found?(bg?'Гледай в ':'Watch on '):(bg?'Търси в ':'Search '))+provider;
+  let note='';
+  if(found&&provider===tube){
+   note=bg?'БГ субтитри':'Bulgarian subtitles';
+   if(source.color)note+=(bg?' · Цветна версия':' · Color edition');
+  }
+  return `<a class="watchLink${found?' direct':''}" href="${esc(href)}" target="_blank" rel="noopener noreferrer" aria-describedby="watchExternal">
+   ${watchIcon(found?'play':'search',20)}<span>${label}${note?`<small>${note}</small>`:''}</span>${watchIcon('arrow',16)}</a>`;
+ }
+ const providers=direct===tube?[tube,zeno]:[zeno,tube];
+ const missing=bg?'Няма потвърден линк за този филм. Можеш да го потърсиш по заглавие.':'No confirmed link yet. Search for this title on either site.';
+ const close=bg?'Затвори':'Close';
+ const art=/^https:\/\/image\.tmdb\.org\/t\/p\//.test(d.backdrop)?d.backdrop:'';
+ watchDialog.lang=lang;
+ watchDialog.innerHTML=`<div class="watchHead">
+   ${art?`<img src="${esc(art)}" alt="">`:''}
+   <div class="watchKicker">${bg?'Къде да гледам':'Where to watch'}</div>
+   <h2 id="watchName">${esc(title)}</h2>
+   <div class="watchMeta">${esc(meta)}</div>
+   <button id="watchClose" type="button" aria-label="${close}">${watchIcon('close',20)}</button>
+  </div>
+  <div class="watchBody">
+   ${direct?'':`<p>${missing}</p>`}
+   ${providers.map(link).join('')}
+   <span id="watchExternal" hidden>${bg?'Отваря се в нов раздел':'Opens in a new tab'}</span>
+  </div>`;
+ const image=watchDialog.querySelector('img');
+ if(image)image.onerror=()=>image.remove();
+ // Preserve the details form, including unsaved edits, beneath this dialog.
+ const origin=btn.closest('.movieLinks,.pastPanel,[data-next]');
+ const back=origin.classList.contains('movieLinks')?'#dlg':origin.id?'#'+origin.id:'[data-next]';
+ watchDialog.onclose=()=>{
+  watchDialog.replaceChildren();
+  const target=btn.isConnected?btn:document.querySelector(back+' [data-watch="'+m.k+'"]');
+  target?.focus({preventScroll:true});
+ };
+ $('#watchClose').onclick=()=>watchDialog.close();
+ watchDialog.showModal();
+ watchDialog.scrollTop=0;
+}
+watchDialog.addEventListener('click',e=>{
+ if(e.target!==watchDialog)return;
+ const r=watchDialog.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)watchDialog.close();
+});
 function movieLinks(m,d){
  const id=Number(d.id);
  const direct=Number.isSafeInteger(id)&&id>0;
  const query=m.t+(/^\d{4}$/.test(m.y)?' '+m.y:'');
  const url=direct?'https://letterboxd.com/tmdb/'+id:'https://letterboxd.com/search/films/'+encodeURIComponent(query)+'/';
  const label=direct?'Letterboxd':(lang==='bg'?'Търси в Letterboxd':'Search Letterboxd');
- return `${d.trailer?`<a href="https://www.youtube.com/watch?v=${encodeURIComponent(d.trailer)}" target="_blank" rel="noopener noreferrer">${t('trailer')}</a>`:''}
+ return `${watchButton(m)}
+ ${d.trailer?`<a href="https://www.youtube.com/watch?v=${encodeURIComponent(d.trailer)}" target="_blank" rel="noopener noreferrer">${t('trailer')}</a>`:''}
  <a class="lb" target="_blank" rel="noopener noreferrer" href="${esc(url)}" title="${label}: ${esc(m.t)}" aria-label="${label}: ${esc(m.t)}"><i aria-hidden="true"></i>Letterboxd</a>`;
 }
 function spotlight(m){
@@ -451,6 +663,7 @@ function open(k){const m=MOVIES.find(x=>x.k==k),d=S.D[k]||{},p=pr(k),dl=$('#dlg'
  <label><input type="checkbox" id="dw" ${p.w?'checked':''}> ${t('watched')}</label><label>${t('date')} <input type="date" id="dd" value="${p.d||''}"></label><label>${t('my')} <select id="dr"><option value="">–</option>${[1,2,3,4,5,6,7,8,9,10].map(i=>`<option ${p.r==i?'selected':''}>${i}</option>`)}</select></label><textarea id="dn" rows="3" placeholder="${t('note')}">${esc(p.n)}</textarea><div style="display:flex;gap:8px"><button class="p" id="ds">OK</button><button id="dc">✕</button></div></div>`;
  dl.showModal();$('#dc').onclick=()=>dl.close();$('#ds').onclick=()=>{const w=$('#dw').checked;save(k,{w,d:$('#dd').value||(w?new Date().toISOString().slice(0,10):null),r:+$('#dr').value||null,n:$('#dn').value});dl.close()}}
 document.addEventListener('click',async e=>{const g=s=>e.target.closest(s);let x;
+ if(x=g('[data-watch]'))return showWatch(x);
  if(g('#demo'))return startDemo();
  if(x=g('[data-a]')){e.preventDefault();const f=$('#af');if(!f.reportValidity()||f.dataset.busy)return;f.dataset.busy='1';$('#demo').disabled=true;try{await api(x.dataset.a,{method:'POST',body:{email:f.e.value,password:f.p.value}});boot()}catch(er){delete f.dataset.busy;$('#demo').disabled=false;$('#ae').textContent=er.message}return}
  if(x=g('[data-past]'))return togglePast(x);
