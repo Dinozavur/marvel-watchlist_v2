@@ -774,6 +774,61 @@ header #lg{font-size:13px;margin-right:2px}
 .socIdentity h2{text-align:center}
 .socNote span{min-width:0}
 
+/* Shared profile layout, also used when opening a friend from the directory. */
+.pfGuest.pfWithStats .pfShelf{display:grid;align-items:start}
+.pfGuest.pfWithStats .pfCards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pfGuest .pfShelf .pfOther{margin-top:24px}
+.pf .pfByPhase .pfPhases{gap:15px;align-content:start}
+.pfPhase{font-variant-numeric:tabular-nums;gap:7px}
+.pfPhase small{margin-left:auto;color:#b5b5c3;font-size:12px}
+.pfPhase span{min-width:49px;text-align:right;margin-left:4px}
+.pfPartial{text-align:center;color:#bbbaca;font-size:12px;padding:0 12px 15px}
+.pfGuest .pfByPhase{position:sticky;top:88px}
+.soc:has(.socRight .pfGuest){display:block}
+.soc:has(.socRight .pfGuest) .socLeft{display:none}
+.soc .socRight:has(.pfGuest){display:block;position:static}
+.soc .socRight:has(.pfGuest) .socBack{display:flex;margin-bottom:16px}
+.soc .socBack button{color:#e6e6ec;font-size:14px;padding:3px 0;background:none;border:0}
+.soc .pfGuest .pfPan{z-index:0}
+.soc .pfGuest .pfActions{display:flex;align-items:center}
+.soc .pfFriendToggle{background:#121c19ed;color:#76e3a9;border:1px solid #6be4a54d;backdrop-filter:blur(8px)}
+.soc .pfCheckRemove{display:flex;gap:10px;background:#1f181b;border:1px solid #ff666633;padding:11px 15px;border-radius:12px;align-items:center;margin-bottom:16px}
+.pfCheckRemove span{margin-right:auto;font-size:14px}
+.soc .pfCheckRemove button{height:36px;font-size:13px}
+.socPreview .bigActions button.p{white-space:nowrap}
+.pfMini{margin-top:18px}
+.pfMini .pfStats{background:#141419;border:1px solid var(--line);border-radius:14px;padding:17px 0}
+.pfMini .pfStat{display:block;text-align:center;flex:none;width:23%}
+.pfMini .pfStat.clock{width:31%}
+.pfMini .pfStat i{display:none}
+.pfMini .pfStat b{font-size:23px}
+.pfMini .pfStat em{font-size:16px}
+.pfMini .pfStat b span{font-size:12px}
+.pfMini .pfStat small{font-size:11px}
+.pfMini .pfByPhase h2{font-size:20px;margin:17px 0 10px}
+.pfMini .pfByPhase .pfPhases{padding:16px 18px;gap:12px}
+.pfMini .pfPhase{font-size:13px}
+@media(min-width:900px){.pfWithStats .pfShelf{grid-template-columns:minmax(0,2.2fr) minmax(285px,1fr)}}
+@media(max-width:899px){
+ .pfGuest .pfByPhase{position:static;order:-1}
+ .pfGuest .pfShelf{gap:20px}
+}
+@media(max-width:650px){
+ .soc .pfGuest .pfFriendToggle{font-size:12px;padding:0 10px;gap:6px}
+ .soc .pfCheckRemove{flex-wrap:wrap}
+ .pfCheckRemove span{flex-basis:100%}
+ .pf .pfByPhase .pfPhases{padding:18px;gap:14px}
+ .pfGuest .pfCards{margin-right:0;padding-right:0}
+ .soc .pfGuest .pfCover{min-height:265px}
+ .soc .socRight:has(.pfGuest) .socBack{margin-bottom:10px}
+}
+@media(max-width:365px){
+ .pfStat.clock b{font-size:17px}
+ .pfStat.clock b span{font-size:10px}
+ .pfPhase span{min-width:41px}
+ .pfPhase small{font-size:11px}
+}
+
 </style></head><body><div id="app"></div><dialog id="dlg" aria-labelledby="movieTitle"></dialog>
 <dialog id="watchDialog" aria-labelledby="watchName"></dialog>
 <script>
@@ -795,7 +850,7 @@ if(navigator.maxTouchPoints>0 || 'ontouchstart' in window){
  }
 }
 
-const CATS={p1:['Phase One','#e62429'],p2:['Phase Two','#1e88e5'],p3:['Phase Three','#8e44ad'],p4:['Phase Four','#00a99d'],p5:['Phase Five','#f28c28'],up:['Upcoming MCU Movies','#8bc34a'],sp:['Marvel Studios Special Presentations','#c62828'],legacy:['The Spider-Man Legacy','#ed435a'],sony:["Sony's Spider-Man Universe",'#2979c8'],xmen:['X-Men Movies (20th Century Fox)','#9c4dcc'],ot:['Other Marvel Movies (Not MCU)','#c8963c']};
+const CATS={p1:['Phase One','#e62429'],p2:['Phase Two','#1e88e5'],p3:['Phase Three','#8e44ad'],p4:['Phase Four','#00a99d'],p5:['Phase Five','#f28c28'],p6:['Phase Six','#22b8d5'],up:['Upcoming MCU Movies','#8bc34a'],sp:['Marvel Studios Special Presentations','#c62828'],legacy:['The Spider-Man Legacy','#ed435a'],sony:["Sony's Spider-Man Universe",'#2979c8'],xmen:['X-Men Movies (20th Century Fox)','#9c4dcc'],ot:['Other Marvel Movies (Not MCU)','#c8963c']};
 // Movie keys are permanent D1 progress and TMDB cache identifiers.
 // Moving a row to a different section never changes its key. Next free suffix: 82.
 const CATALOG={
@@ -843,7 +898,9 @@ const CATALOG={
   ["p5-32", "The Marvels", "2023"],
   ["p5-33", "Deadpool & Wolverine", "2024"],
   ["p5-34", "Captain America: Brave New World", "2025"],
-  ["p5-35", "Thunderbolts*", "2025"],
+  ["p5-35", "Thunderbolts*", "2025"]
+ ],
+ p6:[
   ["p5-36", "The Fantastic Four: First Steps", "2025"],
   ["up-38", "Spider-Man: Brand New Day", "2026"],
   ["up-37", "Avengers: Doomsday", "2026"]
@@ -923,6 +980,41 @@ const filmInfo={
  "up-80":{"id":1738010,"found":true,"poster":"https://image.tmdb.org/t/p/w500/zgC1zo3lyujoEiIMnUrHltvPmZg.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/v4uIYO7prW3bbMgEEPAghn7Lz9y.jpg","bg":"Райън Гослинг влиза в ролята на Призрачния ездач във филма на Marvel Studios с режисьор Шон Леви.","en":"Ryan Gosling stars in the new Marvel Studios film directed by Shawn Levy.","release":"2028-07-28","press":"https://thewaltdisneycompany.com/news/marvel-studios-comic-con-2026/"},
  "up-81":{"id":1386618,"found":true,"poster":"https://image.tmdb.org/t/p/w500/zJc9fYZxgq4yzI0Oru2e1Cf3a3V.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/5b8t06v1cTd9H5IgWs6gj6987JM.jpg","bg":"Райън Куглър се завръща като режисьор на третия филм за Черната пантера.","en":"Ryan Coogler returns to direct the third Black Panther film.","release":"2028-12-15","press":"https://thewaltdisneycompany.com/news/marvel-studios-comic-con-2026/"}
 };
+const PHASE_KEYS=Object.keys(CATALOG).filter(c=>/^p\d+$/.test(c));
+const PHASE_FOR=Object.fromEntries(MOVIES.filter(m=>PHASE_KEYS.includes(m.c)).map(m=>[m.k,m.c]));
+const FIXED_IDS=Object.fromEntries(Object.entries(filmInfo).map(([k,v])=>[k,v.id]));
+// Runtime fallback from this watchlist’s own movie cache. Prefer current metadata.
+const MOVIE_MINUTES={"p1-0":126,"p1-1":114,"p1-2":124,"p1-3":115,"p1-4":124,"p1-5":143,"p2-6":130,"p2-7":112,"p2-8":136,"p2-9":121,"p2-10":141,"p2-11":117,"p3-12":147,"p3-13":115,"p3-14":137,"p3-15":133,"p3-16":131,"p3-17":135,"p3-18":149,"p3-19":119,"p3-20":124,"p3-21":181,"p3-22":129,"p4-23":134,"p4-24":132,"p4-25":156,"p4-26":148,"p4-27":126,"p4-28":119,"p4-29":162,"p5-30":125,"p5-31":150,"p5-32":105,"p5-33":128,"p5-34":119,"p5-35":127,"p5-36":115,"up-38":145,"up-37":152,"up-39":0,"up-79":0,"up-80":0,"up-81":0,"sp-40":55,"sp-41":45,"ot-62":121,"ot-63":127,"ot-64":139,"ot-65":136,"ot-66":141,"sony-42":112,"sony-43":97,"sony-44":105,"sony-45":117,"sony-46":127,"sony-47":109,"xmen-48":104,"xmen-49":133,"xmen-50":104,"xmen-51":107,"xmen-52":132,"xmen-53":126,"xmen-54":132,"xmen-70":108,"xmen-55":144,"xmen-56":137,"xmen-71":120,"xmen-57":114,"xmen-58":94,"ot-59":121,"ot-60":117,"ot-72":103,"ot-74":138,"ot-75":124,"ot-61":113,"ot-73":97,"ot-67":125,"ot-77":114,"ot-68":92,"ot-76":102,"ot-78":96,"ot-69":100};
+// Both the account and accepted-friend views use the same definitions.
+// Only statistics, never the watched titles or personal notes, leave the friends API.
+function watchTotals(rows){
+  const fresh=()=>({watched:0,minutes:0,unknown:0});
+  const summary={...fresh(),phases:Object.fromEntries(PHASE_KEYS.map(c=>[c,fresh()]))};
+  for(const {k,runtime,tmdb} of rows){
+    if(!Object.hasOwn(MOVIE_MINUTES,k))continue;
+    const valid=!FIXED_IDS[k] || tmdb===FIXED_IDS[k];
+    const mins=valid&&Number.isSafeInteger(runtime)&&runtime>0?runtime:MOVIE_MINUTES[k];
+    const phase=summary.phases[PHASE_FOR[k]];
+    for(const entry of phase?[summary,phase]:[summary]){
+      entry.watched++;
+      if(mins)entry.minutes+=mins;
+      else entry.unknown++;
+    }
+  }
+  return summary;
+}
+
+function localTotals(test){
+ return watchTotals(MOVIES.filter(test).map(m=>{
+  const d=movieData(m);
+  return {k:m.k,runtime:d.runtime,tmdb:d.id}
+ }))
+}
+function sampleTotals(id){
+ const limits={gwen:14,stark:31,panther:20,thor:26,groot:16};
+ return localTotals(m=>MOVIES.indexOf(m)<limits[id]||['p5-36','up-38'].includes(m.k))
+}
+
 function movieData(m){
  const seed=filmInfo[m.k], remote=S.D[m.k];
  if(!seed)return remote||{};
@@ -1014,7 +1106,7 @@ function patchMovie(m){
  }
  if(S.tab==='dash' && pr(m.k).w){
   const watched=MOVIES.filter(x=>pr(x.k).w);
-  const mins=watched.reduce((v,x)=>v+(movieData(x).runtime||0),0);
+  const mins=localTotals(x=>pr(x.k).w).minutes;
   const time=Math.floor(mins/60)+'h '+mins%60+'m';
   $('main .hero p').textContent=watched.length+' / '+MOVIES.length+' · '+time;
   $('.stats .stat:last-child b').textContent=time;
@@ -1113,7 +1205,7 @@ function list(){const a=filt();let h=`<div class="bar"><input id="q" placeholder
  if(S.sort!='rel'||S.q)return h+(S.list?a.map(rowv).join(''):`<div class="grid">${a.map(card).join('')}</div>`);
  for(const[c,[n,col]]of Object.entries(CATS)){const x=a.filter(m=>m.c==c);if(x.length)h+=`<section class="sec" style="--c:${col}"><h2>${n}</h2>${S.list?x.map(rowv).join(''):`<div class="grid">${x.map(card).join('')}</div>`}</section>`}return h}
 function nextMovie(){
- return MOVIES.find(m=>/^p[1-5]$/.test(m.c)&&!pr(m.k).w);
+ return MOVIES.find(m=>PHASE_KEYS.includes(m.c)&&!pr(m.k).w);
 }
 // Direct pages matched by title and year. An empty URL enables both searches.
 // Keep these independent of D1 progress IDs and TMDB's loading order.
@@ -1422,7 +1514,7 @@ document.addEventListener('error',e=>{
 let expandedMovie=null;
 function pastBanner(m){
  const d=movieData(m),p=pr(m.k),bg=lang==='bg',art=d.backdrop||d.poster;
- const phase=bg&&/^p[1-5]$/.test(m.c)?'Фаза '+m.c.slice(1):CATS[m.c][0];
+ const phase=bg&&PHASE_KEYS.includes(m.c)?'Фаза '+m.c.slice(1):CATS[m.c][0];
  return `<article class="spot rewind">
  <div class="spotArt">${art?`<img alt="" class="${d.backdrop?'':'cover'}" src="${esc(art)}" data-fallback="${esc(d.poster||'')}">`:''}</div>
  <div class="spotCopy">
@@ -1464,7 +1556,7 @@ function togglePast(btn){
   if(btn.getBoundingClientRect().top<80)btn.scrollIntoView({block:'center'});
  }
 }
-function dash(){const w=MOVIES.filter(m=>pr(m.k).w),T=MOVIES.length,mins=w.reduce((s,m)=>s+(movieData(m).runtime||0),0),rec=w.filter(m=>pr(m.k).d).sort((a,b)=>pr(b.k).d.localeCompare(pr(a.k).d)).slice(0,5);
+function dash(){const w=MOVIES.filter(m=>pr(m.k).w),T=MOVIES.length,mins=localTotals(m=>pr(m.k).w).minutes,rec=w.filter(m=>pr(m.k).d).sort((a,b)=>pr(b.k).d.localeCompare(pr(a.k).d)).slice(0,5);
  if(!rec.some(m=>m.k===expandedMovie))expandedMovie=null;
  const nx=nextMovie(),ups=MOVIES.filter(m=>m.c==='up'&&releaseDays(m)>0);
  const pc=Math.round(w.length/T*100);
@@ -1615,34 +1707,42 @@ const Profiles=(()=>{
   if(show)Social.check(true);
   panel.hidden=!show;$('#pfMenuBtn').setAttribute('aria-expanded',String(show));
  }
- function cover(p,editing=false,guest=false){
+ function cover(p,editing=false,guest=false,controls=''){
   const date=p.joined?new Date(p.joined).toLocaleDateString(lang==='bg'?'bg-BG':'en-GB',{month:'long',year:'numeric'}):'';
   return `<div class="pfCover"><div class="pfBg">${landscape(p.banner)}</div><div class="pfInfo">
    <div class="pfPortrait">${avatar(p.avatar)}${editing?'<button type="button" class="pfCamera" data-upload="avatar" aria-label="'+uploadLabel('avatar')+'">'+ico('camera',18)+'</button>':''}</div>
    <div class="pfText"><h1 dir="auto">${esc(p.name)}</h1>${p.handle?'<span class="pfHandleText" dir="ltr">@'+esc(p.handle)+'</span>':''}<p dir="auto">${esc(p.bio)}</p>
     ${!editing&&date&&!guest?'<small>'+ico('calendar',14)+(demoMode?tr('Демо профил','Demo profile'):tr('В Marvel Watchlist от ','Member since ')+esc(date))+'</small>':''}</div>
-   ${editing?'':guest?'<div class="pfActions">'+(p.uid&&p.uid!==me?.uid?'<button class="p" data-social="linked" data-id="'+esc(p.uid)+'">'+ico('people',16)+t('friends')+'</button>':'<button class="p" data-pf="profile">'+account()+'</button>')+'</div>':
+   ${editing?'':controls?controls:guest?'<div class="pfActions">'+(p.uid&&p.uid!==me?.uid?'<button class="p" data-social="linked" data-id="'+esc(p.uid)+'">'+ico('people',16)+t('friends')+'</button>':'<button class="p" data-pf="profile">'+account()+'</button>')+'</div>':
     '<div class="pfActions"><button class="p" data-pf="edit">'+ico('edit',16)+editText()+'</button><button class="pfMore" data-pf="menu" aria-label="'+tr('Още опции','More options')+'">'+ico('dots',21)+'</button></div>'}
   </div></div>`
  }
- function watchTime(){
-  const watched=MOVIES.filter(m=>pr(m.k).w);
-  const mins=watched.reduce((s,m)=>s+(Number(movieData(m).runtime)||0),0);
-  if(watched.length&&!mins)return '—';
-  return Math.floor(mins/60)+' <span>'+tr('ч','h')+'</span> '+mins%60+' <span>'+tr('мин','m')+'</span>';
+ function duration(tally,compact=false){
+  if(tally.watched&&!tally.minutes)return '—';
+  const unit=s=>compact?s:'<span>'+s+'</span>';
+  return Math.floor(tally.minutes/60)+' '+unit(tr('ч','h'))+' '+tally.minutes%60+' '+unit(tr('мин','m'))+(tally.unknown?'+':'')
  }
- function stats(){
-  const n=MOVIES.filter(m=>pr(m.k).w).length,pct=Math.round(n*100/MOVIES.length);
-  const stat=(k,v,s)=>`<div class="pfStat ${k}"><i>${k==='meter'?'':ico(k,24)}</i><div><b>${v}</b><small>${s}</small></div></div>`;
-  return `<div class="pfStats" style="--pct:${pct}%">${stat('film',n+' <em>/ '+MOVIES.length+'</em>',t('watched'))}${stat('clock',watchTime(),t('time'))}${stat('star',MOVIES.filter(m=>pr(m.k).f).length,t('fav'))}${stat('meter',pct+'%',tr('Напредък','Progress'))}</div>`;
+ function stats(summary,count){
+  const n=summary.watched,pct=Math.round(n*100/MOVIES.length);
+  const stat=(k,v,s)=>'<div class="pfStat '+k+'"><i>'+(k==='meter'?'':ico(k,24))+'</i><div><b>'+v+'</b><small>'+s+'</small></div></div>';
+  return '<div class="pfStats" style="--pct:'+pct+'%">'+stat('film',n+' <em>/ '+MOVIES.length+'</em>',t('watched'))+stat('clock',duration(summary),t('time'))+stat('star',count,t('fav'))+stat('meter',pct+'%',tr('Напредък','Progress'))+'</div>'+
+    (summary.unknown?'<div class="pfPartial">'+tr('Липсва времетраене за '+summary.unknown+' от гледаните заглавия.','Missing runtime for '+summary.unknown+' watched title(s).')+'</div>':'')
  }
- function phases(){
-  return ['p1','p2','p3','p4','p5'].map((c,i)=>{
-   const a=MOVIES.filter(m=>m.c===c),n=a.filter(m=>pr(m.k).w).length;
-   return `<div class="pfPhase"><strong>${tr('Фаза '+(i+1),CATS[c][0])}</strong><span>${n} <em>/ ${a.length}</em></span>
-   <div><i style="width:${100*n/a.length}%;background:${CATS[c][1]}"></i></div></div>`
+ function phases(summary){
+  return PHASE_KEYS.map(c=>{
+   const a=CATALOG[c],part=summary.phases[c],n=part.watched;
+   return '<div class="pfPhase" data-phase="'+c+'"><strong>'+tr('Фаза '+c.slice(1),CATS[c][0])+'</strong>'+
+    '<small>'+duration(part,true)+'</small><span>'+n+' <em>/ '+a.length+'</em></span>'+
+    '<div><i style="width:'+100*n/a.length+'%;background:'+CATS[c][1]+'"></i></div></div>'
   }).join('')
  }
+ function phasePanel(summary){
+  return '<div class="pfByPhase"><h2>'+tr('Напредък по фази','Phase progress')+'<i></i></h2><div class="pfPhases">'+phases(summary)+'</div></div>'
+ }
+ function compactProgress(summary,count){
+  return '<div class="pf pfMini">'+stats(summary,count)+phasePanel(summary)+'</div>'
+ }
+
  function poster(m){
   const url=movieData(m).poster;
   return url?'<img loading="lazy" decoding="async" src="'+esc(url)+'" alt="">':ico('film',36)
@@ -1652,22 +1752,38 @@ const Profiles=(()=>{
    ${guest?'':'<button class="pfStar" data-f="'+m.k+'" aria-label="'+tr('Премахни от любими','Remove from favorites')+' · '+esc(m.t)+'">★</button>'}</article>`
  }
  function patch(m){
-  if(!screen())return;
+  if(!screen()&&S.tab!=='friends')return;
   const item=document.querySelector('[data-cover-key="'+m.k+'"]');
   if(item&&!item.querySelector('img'))item.innerHTML=poster(m);
-  const time=$('.pfStat.clock b');if(time&&pr(m.k).w)time.innerHTML=watchTime();
+  if(S.tab==='profile'&&pr(m.k).w&&$('.pfStats')){
+   const summary=localTotals(x=>pr(x.k).w);
+   $('.pfPartial')?.remove();
+   $('.pfStats').outerHTML=stats(summary,MOVIES.filter(x=>pr(x.k).f).length);
+   $('.pfPhases').innerHTML=phases(summary)
+  }
  }
  function page(){
   if(S.tab==='edit'&&draft)return editor();
   const guest=S.tab==='friend',p=guest?friend:me;
   if(!p)return `<section class="pfError"><p>${guest?tr('Профилът е недостъпен.','Profile unavailable.'):tr('Профилът не се зареди.','Could not load your profile.')}</p><button data-pf="retry">${tr('Опитай отново','Retry')}</button></section>`;
-  const fav=MOVIES.filter(m=>guest?p.favorites.includes(m.k):pr(m.k).f);
-  return `<div class="pf ${guest?'pfGuest':''}"><section class="pfHero">${cover(p,false,guest)}${guest?'':stats()}</section>
-    <div class="pfShelf"><div><h2>${tr('Любими филми','Favorite movies')}<i></i>${guest?'':'<button data-pf="favorites">'+tr('Виж всички','View all')+ico('next',14)+'</button>'}</h2>
-    ${fav.length?'<div class="pfCards">'+(guest?fav:fav.slice(0,4)).map(m=>favorite(m,guest)).join('')+'</div>':
-     '<div class="pfEmpty">'+ico('star',30)+'<p>'+tr('Все още няма любими филми.','No favorites yet.')+'</p>'+(guest?'':'<button data-t="all">'+tr('Разгледай филмите','Browse movies')+'</button>')+'</div>'}
-    </div>${guest?'':'<div><h2>'+tr('Напредък по фази','Phase progress')+'<i></i></h2><div class="pfPhases">'+phases()+'</div></div>'}</div></div>`;
+  return layout(p,guest)
  }
+ function layout(p,guest,controls=''){
+  const fav=MOVIES.filter(m=>guest?p.favorites.includes(m.k):pr(m.k).f);
+  const summary=guest?p.summary:localTotals(m=>pr(m.k).w);
+  const status=summary?stats(summary,fav.length):'';
+  const progress=summary?phasePanel(summary):'';
+  const action=guest?'':'<button data-pf="favorites">'+tr('Виж всички','View all')+ico('next',14)+'</button>';
+  const empty='<div class="pfEmpty">'+ico('star',30)+'<p>'+tr('Все още няма любими филми.','No favorites yet.')+'</p>'+(guest?'':'<button data-t="all">'+tr('Разгледай филмите','Browse movies')+'</button>')+'</div>';
+  const tiles=items=>'<div class="pfCards">'+items.map(m=>favorite(m,guest)).join('')+'</div>';
+  const shared=guest&&summary?fav.filter(m=>pr(m.k).f):[];
+  const other=shared.length?fav.filter(m=>!pr(m.k).f):fav;
+  const fTitle=shared.length?tr('Общи любими филми','Shared favorites'):tr('Любими филми','Favorite movies');
+  const contents=shared.length?tiles(shared)+(other.length?'<h2 class="pfOther">'+tr('Други любими филми','Other favorites')+'<i></i></h2>'+tiles(other):''):fav.length?tiles(guest?fav:fav.slice(0,4)):empty;
+  return '<div class="pf '+(guest?'pfGuest ':'')+(summary?'pfWithStats':'')+'"><section class="pfHero">'+cover(p,false,guest,controls)+status+'</section>'+
+    '<div class="pfShelf"><div class="pfFavs"><h2>'+fTitle+'<i></i>'+action+'</h2>'+contents+'</div>'+progress+'</div></div>'
+ }
+
  function editor(){
   const plus=kind=>`<button type="button" class="pfUpload" data-upload="${kind}" title="${uploadLabel(kind)}" aria-label="${uploadLabel(kind)}"><span>${ico('plus',22)}</span></button>`;
   const option=(kind,key,label)=>`<button type="button" data-pick="${key}" aria-label="${label}" title="${label}" aria-pressed="${draft[kind]===key}">${kind==='avatar'?avatar(key):landscape(key)}</button>`;
@@ -1824,7 +1940,7 @@ const Profiles=(()=>{
   if(el.id==='lo'||el.id==='lg')return false;
   if(d.pfMovie){
    open(d.pfMovie);
-   if(S.tab==='friend')$('#dlg .myProgress')?.insertAdjacentHTML('beforebegin','<strong>'+tr('Моят напредък','My progress')+'</strong>');
+   if(S.tab==='friend'||S.tab==='friends')$('#dlg .myProgress')?.insertAdjacentHTML('beforebegin','<strong>'+tr('Моят напредък','My progress')+'</strong>');
    return true
   }
   if(d.pick&&draft){
@@ -1870,7 +1986,7 @@ const Profiles=(()=>{
  });
  document.addEventListener('submit',submit);
  window.addEventListener('hashchange',()=>{if(shareId())viewShared();else if(S.tab==='friend')navigate('dash')});
- return {header,screen,page,patch,reset,route,load,demo,viewShared,toast,shareId,avatar,landscape,navigate,menu};
+ return {header,screen,page,patch,reset,route,load,demo,viewShared,toast,shareId,avatar,landscape,navigate,menu,layout,compactProgress};
 })();
 
 
@@ -2082,7 +2198,7 @@ const Social=(()=>{
   if(mode==='friend'){
    if(!full)return act('person',id,ico('next',16),'subtle',T('Отвори профил','Open profile'));
    if(confirming)return act('remove',id,T('Премахни','Remove'),'p')+act('keep',id,T('Отказ','Cancel'),'subtle');
-   return '<span class="socFriends">'+ico('ok',17)+T('Приятели','Friends')+'</span>'+act('ask',id,T('Премахни','Remove'),'subtle')
+   return act('person',id,ico('portrait',17)+T('Виж профила','View profile'),'p')+act('ask',id,T('Премахни','Remove'),'subtle')
   }
   return act('send',id,ico('invite',17)+(full?T('Добави приятел','Add friend'):T('Добави','Add')),'p',T('Добави','Add')+' '+u.name)
  }
@@ -2118,6 +2234,14 @@ const Social=(()=>{
   if(issue)return back+showStatus(errorText(),true);
   if(!u.f)return back+showStatus(T('Зареждане…','Loading…'));
   const status=rel[u.id];
+  const summary=status==='friend'?(demoMode?sampleTotals(u.id):u.summary):null;
+  if(summary&&detail){
+   const controls='<div class="pfActions socActions">'+act('ask',u.id,ico('ok',17)+t('friends')+ico('down',15),'pfFriendToggle',T('Управлявай приятелството','Manage friendship'))+'</div>';
+   const confirm=confirming?'<div role="alert" class="pfCheckRemove socActions"><span>'+T('Премахване от приятели?','Remove from friends?')+'</span>'+actions(u,true)+'</div>':'';
+   const member={name:u.name,handle:u.handle||u.id,bio:demoMode?T(...u.bio):u.bio,avatar:u.ava,banner:u.art,favorites:u.f,summary};
+   return back+confirm+Profiles.layout(member,true,controls)
+  }
+
   const commonFilms=u.f.filter(k=>pr(k).f);
   const others=u.f.filter(k=>!pr(k).f);
   const films=commonFilms.length?commonFilms:u.f;
@@ -2135,6 +2259,7 @@ const Social=(()=>{
       <div class="socStatus ${status||''}">${blurb}</div>
       <div class="socActions bigActions">${actions(u,true)}</div>
     </div>
+    ${summary?Profiles.compactProgress(summary,u.f.length):''}
     ${films.length?filmGroup(commonFilms.length?T('Общи любими филми','Shared favorites'):T('Любими филми','Favorite movies'),films):
      '<p class="socMenuHint">'+(status==='friend'?T('Още няма любими филми.','No favorites yet.'):T('Още нямате общи любими филми.','No shared favorites yet.'))+'</p>'}
     ${commonFilms.length&&others.length&&status==='friend'?filmGroup(T('Други любими филми','Other favorites'),others):''}`
@@ -2208,7 +2333,7 @@ const Social=(()=>{
   }else{
     detail=false;pick=u;await refresh({retain:old!=='in'||action==='accept'})
   }
-  if(small()&&!stay)window.scrollTo(0,0)
+  if((small()&&!stay)||action==='remove')window.scrollTo(0,0)
  }
  function handle(e){
   const btn=e.target.closest('button');
@@ -2247,11 +2372,11 @@ const Social=(()=>{
    if(!demoMode)refresh({retain:true});else sync();window.scrollTo(0,0);return true
   }
   if(action==='person'){
-   inspect(id,true);if(small())window.scrollTo(0,0);return true
+   inspect(id,true);if(small()||rel[id]==='friend')window.scrollTo(0,0);return true
   }
   const u=pick?.id===id?pick:users.find(a=>a.id===id);
   if(!u)return true;
-  if(action==='ask'||action==='keep'){confirming=action==='ask';sync();return true}
+  if(action==='ask'||action==='keep'){confirming=action==='ask'&&!confirming;sync();if(detail&&confirming)window.scrollTo(0,0);return true}
   if(['send','accept','decline','cancel','remove'].includes(action))change(action,u);
   return true
  }

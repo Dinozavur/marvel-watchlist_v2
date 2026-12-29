@@ -147,6 +147,49 @@ const peopleFields=`h.uid AS id,h.handle,COALESCE(p.name,'WebHead') AS name,COAL
   CASE WHEN r.accepted=1 THEN 'friend' WHEN r.sender=?1 THEN 'out'
        WHEN r.sender IS NOT NULL THEN 'in' ELSE '' END AS relation`;
 
+// Category membership follows the catalog, not the historical movie key prefix.
+const PHASE_KEYS=["p1","p2","p3","p4","p5","p6"];
+const PHASE_FOR={"p1-0":"p1","p1-1":"p1","p1-2":"p1","p1-3":"p1","p1-4":"p1","p1-5":"p1","p2-6":"p2","p2-7":"p2","p2-8":"p2","p2-9":"p2","p2-10":"p2","p2-11":"p2","p3-12":"p3","p3-13":"p3","p3-14":"p3","p3-15":"p3","p3-16":"p3","p3-17":"p3","p3-18":"p3","p3-19":"p3","p3-20":"p3","p3-21":"p3","p3-22":"p3","p4-23":"p4","p4-24":"p4","p4-25":"p4","p4-26":"p4","p4-27":"p4","p4-28":"p4","p4-29":"p4","p5-30":"p5","p5-31":"p5","p5-32":"p5","p5-33":"p5","p5-34":"p5","p5-35":"p5","p5-36":"p6","up-38":"p6","up-37":"p6"};
+const FIXED_IDS={"xmen-70":293660,"xmen-71":383498,"ot-72":9480,"ot-73":9947,"ot-74":1927,"ot-75":7220,"ot-76":13056,"ot-77":1250,"ot-78":71676,"up-39":1003598,"up-79":1293690,"up-80":1738010,"up-81":1386618};
+// Runtime fallback from this watchlist’s own movie cache. Prefer current metadata.
+const MOVIE_MINUTES={"p1-0":126,"p1-1":114,"p1-2":124,"p1-3":115,"p1-4":124,"p1-5":143,"p2-6":130,"p2-7":112,"p2-8":136,"p2-9":121,"p2-10":141,"p2-11":117,"p3-12":147,"p3-13":115,"p3-14":137,"p3-15":133,"p3-16":131,"p3-17":135,"p3-18":149,"p3-19":119,"p3-20":124,"p3-21":181,"p3-22":129,"p4-23":134,"p4-24":132,"p4-25":156,"p4-26":148,"p4-27":126,"p4-28":119,"p4-29":162,"p5-30":125,"p5-31":150,"p5-32":105,"p5-33":128,"p5-34":119,"p5-35":127,"p5-36":115,"up-38":145,"up-37":152,"up-39":0,"up-79":0,"up-80":0,"up-81":0,"sp-40":55,"sp-41":45,"ot-62":121,"ot-63":127,"ot-64":139,"ot-65":136,"ot-66":141,"sony-42":112,"sony-43":97,"sony-44":105,"sony-45":117,"sony-46":127,"sony-47":109,"xmen-48":104,"xmen-49":133,"xmen-50":104,"xmen-51":107,"xmen-52":132,"xmen-53":126,"xmen-54":132,"xmen-70":108,"xmen-55":144,"xmen-56":137,"xmen-71":120,"xmen-57":114,"xmen-58":94,"ot-59":121,"ot-60":117,"ot-72":103,"ot-74":138,"ot-75":124,"ot-61":113,"ot-73":97,"ot-67":125,"ot-77":114,"ot-68":92,"ot-76":102,"ot-78":96,"ot-69":100};
+// Both the account and accepted-friend views use the same definitions.
+// Only statistics, never the watched titles or personal notes, leave the friends API.
+function watchTotals(rows){
+  const fresh=()=>({watched:0,minutes:0,unknown:0});
+  const summary={...fresh(),phases:Object.fromEntries(PHASE_KEYS.map(c=>[c,fresh()]))};
+  for(const {k,runtime,tmdb} of rows){
+    if(!Object.hasOwn(MOVIE_MINUTES,k))continue;
+    const valid=!FIXED_IDS[k] || tmdb===FIXED_IDS[k];
+    const mins=valid&&Number.isSafeInteger(runtime)&&runtime>0?runtime:MOVIE_MINUTES[k];
+    const phase=summary.phases[PHASE_FOR[k]];
+    for(const entry of phase?[summary,phase]:[summary]){
+      entry.watched++;
+      if(mins)entry.minutes+=mins;
+      else entry.unknown++;
+    }
+  }
+  return summary;
+}
+
+// Require an accepted pair in the same read as the watching totals.
+// A left join produces a zero summary for a friend with no watched films.
+function friendWatchQuery(db,viewer,uid){
+  return db.prepare(`SELECT p.movie_key AS k,
+    CASE WHEN json_valid(c.json) THEN json_extract(c.json,'$.runtime') END AS runtime,
+    CASE WHEN json_valid(c.json) THEN json_extract(c.json,'$.id') END AS tmdb
+    FROM friend_handles h
+    JOIN friendships f ON f.lo=MIN(?1,h.user_id) AND f.hi=MAX(?1,h.user_id) AND f.accepted=1
+    LEFT JOIN progress p ON p.user_id=h.user_id AND p.watched=1
+      AND p.movie_key IN (SELECT key FROM json_each(?3))
+    LEFT JOIN tmdb_cache c ON c.movie_key=p.movie_key
+    WHERE h.uid=?2 AND h.user_id<>?1`)
+    .bind(viewer,uid,JSON.stringify(MOVIE_MINUTES));
+}
+function friendTotals(rows){
+  return rows.length?{summary:watchTotals(rows)}:{};
+}
+
 async function friendAPI(req,url,db,user){
   const self=user.id,params=url.searchParams;
   if(req.method!=='GET'&&req.method!=='POST')return profileError('method',405);
@@ -197,7 +240,7 @@ async function friendAPI(req,url,db,user){
     const uid=params.get('person');
     if(!/^[a-f0-9]{24}$/.test(uid))return profileError('bad_input');
     // Until acceptance, disclose only movies that both people have already marked as favorites.
-    const [person,films]=await db.batch([
+    const [person,films,report]=await db.batch([
       db.prepare('SELECT '+peopleFields+",COALESCE(p.bio,'') AS bio,COALESCE(p.banner,'b1') AS art"+
         directoryJoin+' AND h.uid=?2').bind(self,uid),
       db.prepare(`SELECT fav.movie_key AS k FROM friend_handles h
@@ -205,10 +248,11 @@ async function friendAPI(req,url,db,user){
        WHERE h.uid=?2 AND h.user_id<>?1 AND (
         EXISTS(SELECT 1 FROM friendships WHERE lo=MIN(h.user_id,?1) AND hi=MAX(h.user_id,?1) AND accepted=1)
         OR EXISTS(SELECT 1 FROM progress own WHERE own.user_id=?1 AND own.fav=1 AND own.movie_key=fav.movie_key)
-       ) LIMIT 256`).bind(self,uid)
+       ) LIMIT 256`).bind(self,uid),
+      friendWatchQuery(db,self,uid)
     ]);
     if(!person.results.length)return profileError('not_found',404);
-    return profileResult({owner:own.uid,person:{...person.results[0],f:films.results.map(x=>x.k)}});
+    return profileResult({owner:own.uid,person:{...person.results[0],f:films.results.map(x=>x.k),...(person.results[0].relation==='friend'?friendTotals(report.results):{})}});
   }
   if(params.get('view')==='counts'){
     return profileResult({...own,counts:await friendCounts(db,self).first()});
@@ -260,7 +304,8 @@ async function handleProfile(req,url,db,u) {
     if(!friend)return profileError('not_found',404);
     const {results}=await db.prepare(`SELECT p.movie_key AS k FROM progress p
         JOIN profiles f ON p.user_id=f.user_id WHERE f.link=?1 AND p.fav=1`).bind(id).all();
-    return profileResult({...friend,favorites:results.map(r=>r.k)});
+    const stats=friend.uid?friendTotals((await friendWatchQuery(db,u.id,friend.uid).all()).results):{};
+    return profileResult({...friend,favorites:results.map(r=>r.k),...stats});
   }
   
   const owner=record=>profileResult({...record,...identity,joined:u.created,owner:u.id});
