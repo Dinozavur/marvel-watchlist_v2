@@ -592,6 +592,188 @@ header #lg{font-size:13px;margin-right:2px}
 .pfAvatars,.pfBanners{scroll-padding-inline:5px}
 @media(max-width:650px){html:has(.pf){scrollbar-gutter:auto}}
 
+
+/* Friends */
+.friendsPage main{max-width:1130px;padding-top:30px}
+.soc{display:grid;grid-template-columns:1.04fr 1fr;gap:32px;align-items:start}
+.soc section{min-width:0}
+.soc button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;min-width:0;font-weight:600;line-height:1.2}
+.soc svg{flex:none}
+.socHero,.socPreview,.socRow,.socEmpty{border:1px solid #ffffff14;border-radius:16px;background:#141419;overflow:hidden}
+.socHero,.socBanner{position:relative;isolation:isolate}
+.socHero{height:157px;display:flex;align-items:center;padding:0 27px;background:#171115}
+.soc .pfPan{z-index:-2}
+.socHero .pfPan:before{background-position:82% top}
+.socHero:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0c080bea 0%,#1d0c1194 40%,transparent 84%),linear-gradient(0deg,#0c0b10af,transparent 65%)}
+.socHero h2{font:400 40px/1.22 Oswald,sans-serif;letter-spacing:.01em;text-transform:uppercase;margin:0 0 10px}
+.soc .myCode{color:#eee;font-size:14px;min-height:32px;gap:9px;border-radius:8px;padding:4px 10px;background:#09090b83;backdrop-filter:blur(8px);border:1px solid #fff3;font-weight:400}
+.soc .myCode:hover{background:#24232b}
+.socLookup,.socTabs,.socRow,.socActions,.socNote,.socStatus,.socIdentity,.socFriends,.socCat{display:flex;align-items:center}
+.socLookup{margin:18px 0 15px;gap:11px;background:#141419;border:1px solid #ffffff20;border-radius:12px;padding:0 14px;color:#a8a8b4;height:51px}
+.socLookup:focus-within{border-color:#eb4343}
+.socLookup input{padding:0;background:none;color:white;border:0;outline:0;min-width:0;flex:1;font-size:15px;height:100%}
+.socLookup input::placeholder{color:#a1a1ad}
+.socLookup button{padding:6px;border:0;background:#ffffff0b}
+.socLookup button.gone{visibility:hidden}
+.socTabs{gap:4px;padding:4px;background:#15151a;border-radius:12px;border:1px solid #ffffff0f}
+.socTabs button{background:none;color:#a6a6b0;border:1px solid transparent;flex:1;font-size:14px;min-height:38px;padding:5px;border-radius:9px}
+.socTabs button.chosen{color:#fff;background:#2c2c34;border-color:#ffffff0d;box-shadow:0 2px 6px #0004}
+.socTabs button:hover{color:white}
+.socTabs b{color:#fff;background:var(--r);border-radius:8px;padding:2px 5px;min-width:18px;font-size:11px;font-weight:700}
+.socTabs b.muted{background:#ffffff14;color:#e3e3ed}
+.socCat{font:400 22px/1.24 Oswald,sans-serif;text-transform:uppercase;margin:23px 0 14px;gap:10px;letter-spacing:.02em}
+.socCat:before{content:"";height:21px;width:4px;border-radius:3px;background:#ee373d}
+.socCat:after{content:"";height:1px;background:var(--line);flex:1}
+.socCat b{font:500 14px Inter;color:#a4a4b0}
+.socRows{display:grid;gap:10px}
+.socRow{padding:14px 16px;justify-content:space-between;gap:10px;border-radius:14px}
+.socRow.sel{border-color:#cb464b94;background:linear-gradient(90deg,#251619,#16151a 72%)}
+.socRow:hover{border-color:#ffffff39}
+.socRow .socPerson{background:transparent;gap:15px;padding:0;flex:1;text-align:left;border:0;justify-content:flex-start}
+.socWho{display:grid;gap:4px;min-width:0;text-overflow:ellipsis}
+.socWho strong{font-size:16px;overflow:hidden;text-overflow:ellipsis}
+.socWho span{font-size:13px;font-weight:400;color:#b1b1be;overflow:hidden;text-overflow:ellipsis}
+.socPerson img{width:55px;height:55px;flex-shrink:0;outline:1px solid #ffffff22;outline-offset:1px}
+.socActions{gap:8px;flex-shrink:0}
+.socActions button{height:39px;font-size:13px}
+.socActions .p{background:#df3037;border-color:#f1464a;box-shadow:inset 0 1px 0 #ffffff0d}
+.socActions .p:hover{background:#ef4147}
+.soc .subtle{background:#ffffff09;color:#e0e0e9;border-color:#ffffff1a}
+.soc .subtle:hover{background:#ffffff12}
+.socNote{margin:15px 0;justify-content:space-between;color:#9393a0;font-size:12px;gap:5px}
+.socNote button{background:none;padding:9px 0;border:0;color:#b9b9c5;font-size:12px;font-weight:400;gap:6px}
+.socNote button:hover{color:white}
+.socEmpty{text-align:center;padding:44px 20px;margin-top:22px;color:#b9b9c4}
+.socEmpty svg{color:#ee5156}
+.socBack{display:none}
+.socPreview{position:relative;background:linear-gradient(0deg,#141419 45%,#14141900 93%);isolation:isolate}
+.socBanner{height:165px;z-index:-1}
+.socBanner:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 46%,#141419 100%)}
+.socIdentity{margin:-67px 20px 0;position:relative;flex-direction:column}
+.socIdentity img{width:104px;height:104px;border:4px solid #121217;outline:2px solid #ea3b42;box-shadow:0 6px 21px #0006}
+.socIdentity h2{font:700 29px/1.2 Inter,sans-serif;letter-spacing:-.03em;margin:15px 0 3px}
+.socIdentity span{font-size:14px;color:#b2b2be}
+.socBio{margin:15px 22px 0;text-align:center;color:#e2e2e9;font-size:14px;line-height:1.45}
+.socStatus{justify-content:center;gap:8px;margin:17px 12px;color:#c3c3cf;font-size:13px}
+.socStatus svg{color:#f3be4e}
+.socStatus.in svg{color:#ff696e}
+.socStatus.friend svg,.socFriends{color:#5adc92}
+.bigActions{margin:0 auto 23px;justify-content:center;max-width:382px;padding:0 22px;gap:10px}
+.bigActions button{flex:1;height:42px;font-size:14px}
+.bigActions .p{flex:1.3}
+.socFriends{gap:7px;flex:1;justify-content:center;font-size:14px}
+.socPosters{display:grid;gap:15px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.socPosters .socPoster{display:block;position:relative;padding:0;overflow:hidden;aspect-ratio:2/3;width:100%;border-radius:12px;background:#141419;border:1px solid #ffffff1a}
+.socPoster img{display:block;width:100%;height:100%;object-fit:cover}
+.socPoster span{position:absolute;left:0;bottom:0;width:100%;height:42%;display:flex;align-items:flex-end;text-align:left;padding:8px 10px 12px;font-size:13px;line-height:1.3;background:linear-gradient(transparent,#070709f2 72%);text-shadow:0 1px 4px #000}
+.socPoster:hover{border-color:var(--r)}
+.socPoster:after{content:"★";font-size:15px;color:#fed05d;position:absolute;right:7px;top:7px;width:26px;height:26px;display:grid;place-items:center;background:#09090bbd;border-radius:50%}
+@media(max-width:820px){
+ html{scrollbar-gutter:auto}
+ .friendsPage main{max-width:570px;padding:14px 15px 20px}
+ .soc{display:block}.socRight,.soc.showProfile .socLeft{display:none}
+ .soc.showProfile .socRight{display:block}.socBack{display:block;margin-bottom:12px}
+ .socBack button{font-size:14px;padding:4px 0;color:#ededf3;background:transparent;border:0}
+ .socHero{height:128px;padding:0 19px}
+ .socHero h2{font-size:33px;margin-bottom:7px}
+ .soc .myCode{font-size:13px;padding:4px 9px;min-height:29px}
+ .socLookup{margin:14px 0 12px;height:47px}
+ .socLookup input{font-size:16px}
+ .socLookup input::placeholder{font-size:14px}
+ .socTabs button{min-height:35px;font-size:12px;gap:6px}
+ .socCat{font-size:20px;margin:20px 0 12px}
+ .socRow{padding:13px 12px;gap:6px}.socRow.sel{background:#141419;border-color:#ffffff14}
+ .socRow .socPerson{gap:11px}
+ .socPerson img{width:49px;height:49px}
+ .socWho strong{font-size:15px}.socWho span{font-size:13px}
+ .socRow .socActions button{padding:0 12px;gap:6px;height:38px;font-size:12px}
+ .socNote{margin-top:11px;font-size:11px}.socNote button{font-size:11px}
+ .socBanner{height:145px}.socIdentity img{width:94px;height:94px}
+ .socIdentity{margin-top:-62px}.socIdentity h2{font-size:26px}
+ .socBio{margin-top:12px;font-size:13px}
+ .socStatus{margin:15px 10px}
+ .bigActions{margin-bottom:19px;padding:0 16px}
+ .socPosters{gap:10px}.socPoster span{font-size:11px;padding:6px 7px 8px}
+ .socPoster:after{top:6px;right:6px;width:23px;height:23px;font-size:13px}
+ .socRight .socCat{margin-top:23px}
+}
+@media(max-width:375px){
+ .friendsPage main{padding-inline:11px}.socRow{padding:11px 9px}.socRow .socPerson{gap:8px}
+ .socWho strong{font-size:13px}.socPerson img{width:41px;height:41px}
+ .socRow .socActions{gap:5px}.socRow .socActions button{padding-inline:9px}
+ .socRow .socActions .accept svg,.socRow .pending svg{display:none}
+ .socRow .socActions button{font-size:11.5px}
+ .socTabs button{font-size:11px;padding:3px 1px}
+ .socNote{font-size:10px}.socHeader h2{font-size:30px}.socLookup{gap:6px;padding:0 9px}
+}
+
+@media(max-width:350px){.socTabs button{gap:3px;font-size:10px}.socTabs button b{min-width:16px;padding:2px 4px;font-size:10px}.socTabs button:last-child{flex-grow:1.15}}
+
+#pfMenuBtn{position:relative}
+#pfMenuBtn svg{transition:transform .16s ease;pointer-events:none}
+#pfMenuBtn[aria-expanded=true] svg{transform:rotate(180deg)}
+#pfMenuBtn .socDot{width:8px;height:8px;border-radius:50%;background:#ff4148;box-shadow:0 0 0 2px #0a0a0c;position:absolute;top:3px;right:2px;pointer-events:none}
+#pfMenu{width:235px;max-width:calc(100vw - 28px);top:calc(100% + 10px);background:#19191ff7;backdrop-filter:blur(16px);box-shadow:0 16px 38px #0008,0 4px 10px #0003;border-color:#ffffff21;padding:6px}
+#pfMenu button{border-radius:8px;min-height:44px;font-size:14px;letter-spacing:0}
+#pfMenu button[data-t=friends]:has(.socBadge),#pfMenu button[data-t=friends][aria-current=page]{background:#e2363619}
+#pfMenu button[data-t=friends] svg{color:#ff696d}
+#pfMenu button[data-t=friends]:hover{background:#e2363630}
+#pfMenu .socBadge{display:inline-grid;place-items:center;margin-left:auto;line-height:20px;min-width:20px;padding:0 5px;color:#fff;background:#e23636;border-radius:10px;font-size:12px}
+#pfMenu #lo{border-radius:0 0 9px 9px;border-top:1px solid #ffffff12;margin-top:4px;padding-top:13px;font-size:13px;color:#b9b9c6}
+@media(max-width:650px){#pfMenu{width:221px;right:2px} #pfMenu button{padding:10px 12px;min-height:42px}#pfMenu #lo{font-size:12px}}
+#pfMenu button#lo{color:#c3c3cf}
+@media(max-width:650px){
+ #pfMenu{top:calc(100% + 6px);padding:5px}
+ #pfMenu button{min-height:40px;padding-block:9px}
+ #pfMenu button#lo{padding-top:10px;margin-top:3px;min-height:39px}
+ nav{background:#16161afc}
+ .pfShelf{gap:33px}
+}
+
+/* Live accounts */
+.pfHandleText{display:block;color:#ffdddd;font-size:14px;letter-spacing:0;margin-top:5px}
+.pfAt{display:flex;align-items:center;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:#0d0d11;padding-left:13px;color:#b1b1bd}
+.pfAt:focus-within{border-color:var(--r)}
+.pfFields .pfAt input{background:none;margin:0;padding:11px 13px 11px 3px;border:0;outline:none}
+.pfFields #pfHandleHelp{text-align:left;margin:6px 0 16px;font-size:12px}
+.pfFields label[for="pfHandle"]{margin-top:16px}
+.pfEdit .pfFields textarea{min-height:72px}
+.socIdentity h2,.socBio{overflow-wrap:anywhere;max-width:100%}
+.socBio{white-space:pre-wrap}
+.socWho{flex:1}
+.socWho strong,.socWho span{white-space:nowrap;display:block}
+.socRow button,.socRight button{transition:background .15s, border-color .15s}
+.soc button:disabled{opacity:.6;cursor:progress}
+.soc .socLoadMore{margin-top:12px;width:100%}
+.soc .socPoster{background:radial-gradient(ellipse at 68% 0,#45222a,#14141b 70%)}
+.soc .socPoster>svg{color:#c4a6ac;position:absolute;inset:30% auto auto 50%;transform:translateX(-50%)}
+.socBanner{background:#141419}
+.socBanner .pfPan{z-index:0}
+.socBanner .pfCustom{display:block}
+.socMenuHint{line-height:1.55;color:#aaaab6;font-size:13px;padding:8px 0}
+.socEmpty{margin-top:18px}
+.socEmpty>p{line-height:1.5}
+.socNote span{max-width:70%;line-height:1.45}
+.socGuestLink{white-space:nowrap}
+#pfMenu button#lo{color:#ff8585}
+@media(min-width:821px){.socRight{position:sticky;top:82px;align-self:start}}
+@media(max-width:650px){
+ .pfAt{background:#16161a}
+ .pfFields .pfAt input{min-width:0}
+ .pfHandleText{font-size:13px;margin-top:3px}
+ .pfEdit .pfText{display:none}
+}
+@media(max-width:360px){.soc .myCode{font-size:12px}.socTabs button{padding-inline:1px;gap:3px}}
+.socIdle{text-align:center;border-radius:16px;background:var(--s);border:1px solid var(--line);overflow:hidden}
+.socIdle h2{font:400 25px Oswald,system-ui;text-transform:uppercase;margin:5px 16px}
+.socIdle p{line-height:1.55;color:#b1b1bd;max-width:380px;margin:12px auto 28px;padding:0 18px;font-size:14px}
+.socBio:empty{display:none}
+
+.socHero>div{min-width:0;max-width:100%}
+.soc .myCode,.pfHandleText,.socIdentity span{max-width:100%;overflow-wrap:anywhere}
+.socIdentity h2{text-align:center}
+.socNote span{min-width:0}
+
 </style></head><body><div id="app"></div><dialog id="dlg" aria-labelledby="movieTitle"></dialog>
 <dialog id="watchDialog" aria-labelledby="watchName"></dialog>
 <script>
@@ -798,6 +980,7 @@ function restoreMovies(){
  }
 }
 function patchMovie(m){
+ Social.patch(m);
  Profiles.patch(m);
  const d=movieData(m);
  if(!d?.found)return;
@@ -868,7 +1051,7 @@ async function fetchAll(){
  sortLoaded();
 }
 function sortLoaded(){
- if(Profiles.screen())return;
+ if(Profiles.screen()||S.tab==='friends')return;
  // Sort once after ratings arrive, reusing the existing elements.
  const parent=S.list?$('main'):$('main .grid');
  if(!parent)return;
@@ -882,6 +1065,7 @@ function sortLoaded(){
  }
 }
 function resetView(){
+ Social.reset();
  Profiles.reset();
  generation++;expandedMovie=null;previousTab=null;
  S={user:null,P:{},D:{},tab:'dash',q:'',cat:'',st:'',sort:'rel',list:false};
@@ -897,7 +1081,7 @@ async function startDemo(){
  if(demoMode)return;
  savedLanguage=lang;resetView();demoMode=true;
  const run=generation;
- S.user={demo:true};Profiles.demo();
+ S.user={demo:true};Profiles.demo();Social.startDemo();
  // Illustrative activity disappears with the current page.
  MOVIES.slice(0,3).forEach((m,i)=>{
   S.P[m.k]={w:1,f:i===0?1:0,r:[9,7,8][i],n:'',d:new Date(Date.now()-(2-i)*86400000).toISOString().slice(0,10)};
@@ -1291,9 +1475,11 @@ function dash(){const w=MOVIES.filter(m=>pr(m.k).w),T=MOVIES.length,mins=w.reduc
 let previousTab=null;
 function render(){
  document.documentElement.lang=lang;
+ document.body.classList.toggle('friendsPage',S.tab==='friends');
  document.body.classList.toggle('pfEditing',S.tab==='edit'&&!!S.user);const a=$('#app');if(!S.user){previousTab=null;a.innerHTML=authView();if(Profiles.shareId())$('#ae').textContent=lang==='bg'?'Влез, за да видиш профила.':'Sign in to view this profile.';return}
  const keep=document.activeElement?.id,pos=keep==='q'?$('#q').selectionStart:0;
- a.innerHTML=`<header><h1 class="bb"><b>MARVEL</b> WATCHLIST</h1><button id="lg">${lang==='en'?'BG':'EN'}</button>${Profiles.header()}</header><main>${demoNotice()}${Profiles.screen()?Profiles.page():S.tab=='dash'?dash():list()}</main><nav>${[['dash','dash'],['all','all'],['fav','fav']].map(([k,l])=>`<button class="${S.tab==k?'on':''}" data-t="${k}">${t(l)}</button>`).join('')}</nav>`;
+ a.innerHTML=`<header><h1 class="bb"><b>MARVEL</b> WATCHLIST</h1><button id="lg">${lang==='en'?'BG':'EN'}</button>${Profiles.header()}</header><main>${demoNotice()}${S.tab==='friends'?Social.view():Profiles.screen()?Profiles.page():S.tab=='dash'?dash():list()}</main><nav>${[['dash','dash'],['all','all'],['fav','fav']].map(([k,l])=>`<button class="${S.tab==k?'on':''}" data-t="${k}">${t(l)}</button>`).join('')}</nav>`;
+ Social.rendered(previousTab);
  if(previousTab!==S.tab)$('main').classList.add('enter');
  previousTab=S.tab;
  if(keep==='q' && $('#q')){const q=$('#q');q.focus({preventScroll:true});q.setSelectionRange(pos,pos)}}
@@ -1344,6 +1530,7 @@ document.addEventListener('keydown',e=>{
  }
 });
 document.addEventListener('click',async e=>{const g=s=>e.target.closest(s);let x;
+ if(Social.handle(e))return;
  if(Profiles.route(e))return;
  if(x=g('[data-watch]'))return showWatch(x);
  if(g('#demo'))return startDemo();
@@ -1403,10 +1590,10 @@ const Profiles=(()=>{
   const user=S.user;
   try{
    const data=await api('profile',{cache:'no-store'});
-   if(user===S.user&&data.owner===user.id)me=data;
+   if(user===S.user&&data.owner===user.id){me=data;Social.signedIn(data)}
   }catch{ /* Keep the rest of the watchlist usable if the profile endpoint is offline. */ }
  }
- function demo(){me={...defaults(),bio:tr('Още един филм и лягам.','Just one more movie before bed.'),joined:Date.now()}}
+ function demo(){me={...defaults(),handle:'webhead',bio:tr('Още един филм и лягам.','Just one more movie before bed.'),joined:Date.now()}}
  function avatar(key){
   const src=/^a[1-6]$/.test(key)?art[key]:key.startsWith('data:image/jpeg;base64,')?key:art.a1;
   return '<img class="pfAvatar" alt="" src="'+esc(src)+'">';
@@ -1417,23 +1604,24 @@ const Profiles=(()=>{
  }
  function header(){
   return `<div class="pfAccount"><button type="button" data-pf="profile" aria-label="${account()}" title="${account()}">${avatar(me?.avatar||'a1')}</button>
-   <button id="pfMenuBtn" type="button" data-pf="menu" aria-haspopup="true" aria-controls="pfMenu" aria-expanded="false" aria-label="${tr('Меню на профила','Account menu')}">${ico('down',17)}</button>
+   <button id="pfMenuBtn" type="button" data-pf="menu" aria-haspopup="true" aria-controls="pfMenu" aria-expanded="false" aria-label="${tr('Меню на профила','Account menu')}">${ico('down',17)}${Social.dot()}</button>
    <div id="pfMenu" hidden><button data-pf="profile">${ico('portrait')}${account()}</button>
-   ${me?'<button data-pf="edit">'+ico('edit')+editText()+'</button>':''}
+   ${Social.menuButton()}
    ${me&&!demoMode?'<button data-pf="share">'+ico('link')+copyText()+'</button>':''}
    <button id="lo">${ico('out')}${demoMode?tr('Изход от демо','Exit demo'):t('logout')}</button></div></div>`;
  }
  function menu(show){
   const panel=$('#pfMenu');if(!panel)return;
+  if(show)Social.check(true);
   panel.hidden=!show;$('#pfMenuBtn').setAttribute('aria-expanded',String(show));
  }
  function cover(p,editing=false,guest=false){
   const date=p.joined?new Date(p.joined).toLocaleDateString(lang==='bg'?'bg-BG':'en-GB',{month:'long',year:'numeric'}):'';
   return `<div class="pfCover"><div class="pfBg">${landscape(p.banner)}</div><div class="pfInfo">
    <div class="pfPortrait">${avatar(p.avatar)}${editing?'<button type="button" class="pfCamera" data-upload="avatar" aria-label="'+uploadLabel('avatar')+'">'+ico('camera',18)+'</button>':''}</div>
-   <div class="pfText"><h1 dir="auto">${esc(p.name)}</h1><p dir="auto">${esc(p.bio)}</p>
+   <div class="pfText"><h1 dir="auto">${esc(p.name)}</h1>${p.handle?'<span class="pfHandleText" dir="ltr">@'+esc(p.handle)+'</span>':''}<p dir="auto">${esc(p.bio)}</p>
     ${!editing&&date&&!guest?'<small>'+ico('calendar',14)+(demoMode?tr('Демо профил','Demo profile'):tr('В Marvel Watchlist от ','Member since ')+esc(date))+'</small>':''}</div>
-   ${editing?'':guest?'<div class="pfActions"><button class="p" data-pf="profile">'+account()+'</button></div>':
+   ${editing?'':guest?'<div class="pfActions">'+(p.uid&&p.uid!==me?.uid?'<button class="p" data-social="linked" data-id="'+esc(p.uid)+'">'+ico('people',16)+t('friends')+'</button>':'<button class="p" data-pf="profile">'+account()+'</button>')+'</div>':
     '<div class="pfActions"><button class="p" data-pf="edit">'+ico('edit',16)+editText()+'</button><button class="pfMore" data-pf="menu" aria-label="'+tr('Още опции','More options')+'">'+ico('dots',21)+'</button></div>'}
   </div></div>`
  }
@@ -1493,6 +1681,9 @@ const Profiles=(()=>{
     <input type="file" id="pfFile" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" hidden>
    </section><section class="pfFields">
     <label for="pfName">${tr('Име на профила','Display name')}</label><input id="pfName" maxlength="36" autocomplete="off" dir="auto" required value="${esc(draft.name)}">
+    <label for="pfHandle">${tr('Потребителско име','Username')}</label>
+    <div class="pfAt"><span>@</span><input id="pfHandle" value="${esc(draft.handle||'')}" autocomplete="off" autocapitalize="off" maxlength="25" spellcheck="false" aria-describedby="pfHandleHelp" required></div>
+    <small id="pfHandleHelp">${tr('От 3 до 24 знака на латиница, цифри или _','3–24 letters (a–z), digits or _')}</small>
     <label for="pfBio">${tr('За мен','About me')}</label><textarea id="pfBio" rows="3" dir="auto" maxlength="160" placeholder="${tr('Напиши нещо за себе си…','Tell us about yourself…')}">${esc(draft.bio)}</textarea>
     <small id="pfCount">${draft.bio.length} / 160</small>
    </section></div>
@@ -1537,21 +1728,26 @@ const Profiles=(()=>{
   e.preventDefault();
   if(!draft||busy||reading)return;
   if(!draft.name.trim()){$('#pfMsg').textContent=tr('Въведи име.','Enter a display name.');$('#pfName').focus();return}
+  const handle=$('#pfHandle').value.trim().toLowerCase().replace(/^@/,'');
+  if(!/^[a-z0-9_]{3,24}$/.test(handle)){
+   message(tr('Избери име от 3 до 24 знака на латиница, цифри или _.','Use 3–24 letters (a–z), digits or _.'));$('#pfHandle').focus();return
+  }
   busy=true;
   const button=e.target.querySelector('[type=submit]'),editing=draft;
   button.textContent=tr('Запазване…','Saving…');
   e.target.querySelectorAll('button,textarea,input').forEach(el=>el.disabled=true);
   try{
-   const body={name:draft.name.trim(),bio:draft.bio.trim(),avatar:draft.avatar,banner:draft.banner,owner:me.owner,revision:me.revision};
+   const body={handle,name:draft.name.trim(),bio:draft.bio.trim(),avatar:draft.avatar,banner:draft.banner,owner:me.owner,revision:me.revision};
    const result=demoMode?{...me,...body}:await api('profile',{method:'PUT',body});
    if(draft!==editing)return;
-   me=result;busy=false;navigate('profile');
+   me=result;Social.updated(me);busy=false;navigate('profile');
    toast(demoMode?tr('Промените важат само за това демо.','Temporary demo changes.'):tr('Профилът е запазен.','Profile saved.'));
   }catch(error){
    if(draft!==editing)return;
    busy=false;
    button.textContent=tr('Запази промените','Save changes');
    e.target.querySelectorAll('button,textarea,input').forEach(el=>el.disabled=false);
+   if(error.message==='handle_taken'){message(tr('Това потребителско име вече е заето. Избери друго.','That username is taken. Try another.'));$('#pfHandle').focus();return}
    $('#pfMsg').textContent=['account_changed','auth','stale'].includes(error.message)?tr('Сесията или профилът са променени. Презареди страницата.','Your session or profile changed. Reload the page.'):err();
   }
  }
@@ -1655,20 +1851,420 @@ const Profiles=(()=>{
  },true);
  document.addEventListener('change',e=>{if(e.target.id==='pfFile')crop(e.target.files?.[0],e.target.dataset.kind)});
  document.addEventListener('input',e=>{
-  if(!draft||!['pfName','pfBio'].includes(e.target.id))return;
+  if(!draft)return;
+  if(e.target.id==='pfHandle'){
+   draft.handle=e.target.value.trim().replace(/^@/,'').toLowerCase();
+   if($('.pfHandleText'))$('.pfHandleText').textContent='@'+draft.handle;
+   message('');return
+  }
+  if(!['pfName','pfBio'].includes(e.target.id))return;
   draft.name=$('#pfName').value;draft.bio=$('#pfBio').value;
   $('.pfText h1').textContent=draft.name;$('.pfText p').textContent=draft.bio;
   $('#pfCount').textContent=draft.bio.length+' / 160';
  });
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!document.querySelector('dialog[open]')){
-   if($('#pfMenu')&&!$('#pfMenu').hidden){menu(false);$('#pfMenuBtn').focus()}
+   if($('#pfMenu')&&!$('#pfMenu').hidden){e.preventDefault();menu(false);$('#pfMenuBtn').focus()}
    else if(S.tab==='edit')navigate('profile');
   }
  });
  document.addEventListener('submit',submit);
  window.addEventListener('hashchange',()=>{if(shareId())viewShared();else if(S.tab==='friend')navigate('dash')});
- return {header,screen,page,patch,reset,route,load,demo,viewShared,toast,shareId};
+ return {header,screen,page,patch,reset,route,load,demo,viewShared,toast,shareId,avatar,landscape,navigate,menu};
+})();
+
+
+L.bg.friends='Приятели';L.en.friends='Friends';
+const Social=(()=>{
+ const T=(bg,en)=>lang==='bg'?bg:en;
+ Object.assign(watchIcons,{
+  people:'<circle cx="9" cy="7" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M16 4a3.5 3.5 0 0 1 0 6.7M18 14a6 5 0 0 1 4 5v1"/>',
+  invite:'<circle cx="9" cy="7" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M19 6v8m-4-4h8"/>',
+  copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/>',
+  ok:'<path d="m4 12 5 5L20 6"/>',
+  reload:'<path d="M3.3 11A9 9 0 1 1 5 18M3 4v7h7"/>',
+  mail:'<rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3 6 9 7 9-7"/>',
+  couple:'<path d="M20 5a5 5 0 0 0-7 .2L12 6.4l-1-1.2A5 5 0 0 0 4 12.5L12 21l8-8.5A5 5 0 0 0 20 5z"/>'
+ });
+ const ico=watchIcon;
+ const samples=[
+ {id:'gwen',name:'GhostSpider',ava:'a4',art:'b2',f:['p3-15','p3-13','p2-9','p1-5'],bio:['Винаги оставам до края на надписите.','I always stay for the credits.']},
+ {id:'stark',name:'ArcReactor',ava:'a2',art:'b1',f:['p1-0','p1-5','p3-15'],bio:['Започнах с Iron Man. Още ми е любим.','Started with Iron Man. Still my favorite.']},
+ {id:'panther',name:'Wakanda',ava:'a3',art:'b2',f:['p3-13','p2-7','p1-5'],bio:['Гледам по реда на премиерите.','I watch in release order.']},
+ {id:'thor',name:'Stormbreaker',ava:'a6',art:'b3',f:['p2-9','p3-13','p1-0','p2-7'],bio:['Телефонът на без звук. Пуканките готови.','Phone on silent. Popcorn ready.']},
+ {id:'groot',name:'Groot',ava:'a5',art:'b2',f:['p2-9','p1-5','p1-0'],bio:['Аз съм Грут.','I am Groot.']}
+ ];
+ let tab,q,rel,pick,detail,confirming,users,summary,identity;
+ let serial=0,peek=0,authRun=0,noticeRun=0,busy=false,loading=false,failed=false,more=false;
+ let debounce=0,poll=0,issue=false,lastCount=0,requested=null;
+ const home=()=>{tab='find';q='';pick=null;detail=false;confirming=false;more=false;failed=issue=false};
+ function reset(){
+  ++authRun;++serial;++peek;++noticeRun;
+  clearTimeout(debounce);clearInterval(poll);
+  home();busy=loading=false;requested=identity=null;users=[];rel=Object.create(null);lastCount=0;
+  summary={incoming:0,outgoing:0,friends:0}
+ }
+ function startDemo(){
+  reset();identity={handle:'webhead'};users=samples;rel={thor:'in',groot:'friend'};pick=users[0];
+ }
+ function updated(data){identity={uid:data.uid,handle:data.handle}}
+ function signedIn(data){
+  reset();updated(data);
+  check(true);
+  poll=setInterval(()=>{if(!document.hidden)check(true)},45000);
+ }
+ function counts(k){
+  if(demoMode)return users.filter(u=>rel[u.id]===k).length;
+  return summary[{friend:'friends',in:'incoming',out:'outgoing'}[k]]||0
+ }
+ const live=()=>S.user&&!demoMode&&identity?.uid;
+ const active=()=>S.tab==='friends'&&!!S.user;
+ function badge(){
+  const btn=$('#pfMenu [data-t=friends]'),arrow=$('#pfMenuBtn');
+  if(btn&&Number(btn.querySelector('.socBadge')?.textContent||0)!==counts('in')){
+   const focused=btn===document.activeElement;
+   btn.outerHTML=menuButton();
+   if(focused)$('#pfMenu [data-t=friends]').focus({preventScroll:true});
+  }
+  if(arrow){
+   arrow.querySelector('.socDot')?.remove();arrow.insertAdjacentHTML('beforeend',dot());
+   arrow.setAttribute('aria-label',T('Меню на профила','Account menu')+(counts('in')?' · '+T('Покани ','Requests ')+counts('in'):''));
+  }
+ }
+ function updateCounts(value){summary=value;lastCount=Date.now();badge()}
+ async function check(force=false){
+  if(!live()||busy||loading||(!force&&Date.now()-lastCount<3000))return;
+  const n=++noticeRun;
+  try{
+   const data=await api('friends?view=counts',{cache:'no-store'});
+   if(n!==noticeRun||identity?.uid!==data.uid||busy)return;
+   const changed=Object.keys(data.counts).some(k=>data.counts[k]!==summary[k]);
+   updateCounts(data.counts);
+   if(active()&&changed&&!loading&&!confirming){
+     if(detail&&pick){await inspect(pick.id,true);if(active())$('.socTabs').innerHTML=tabs()}
+     else refresh({retain:true})
+   }
+  }catch{ /* The next visible poll retries. */ }
+ }
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check(true)});
+ window.addEventListener('focus',()=>check());
+ function rendered(prev){
+  if(!active()){
+   if(prev==='friends'){++serial;++peek;clearTimeout(debounce);loading=false;detail=false;confirming=false}
+   return
+  }
+  if(prev!=='friends'){
+   if(demoMode){home();$('#socInput').value='';first();sync();return}
+   const chosen=requested;requested=null;
+   home();$('#socInput').value='';users=[];rel=Object.create(null);refresh({chosen})
+  }
+ }
+ const singlePane=matchMedia('(max-width: 820px)');
+ singlePane.addEventListener('change',ev=>{
+   if(!active()||loading||busy)return;
+   if(!ev.matches&&pick&&!pick.f&&!demoMode)inspect(pick.id,detail);
+   else sync()
+ });
+ function selected(u){
+  return u?{...u,f:Array.isArray(u.f)?u.f.filter(k=>MOVIES.some(m=>m.k===k)):[]}:null
+ }
+ function errorText(){return T('Неуспешно зареждане. Провери връзката си.','Could not load. Check your connection.')}
+ function showStatus(text,retry=false){
+   return '<div class="socEmpty" role="status">'+ico('people',28)+'<p>'+text+'</p>'+(retry?act('retry','',T('Опитай отново','Retry'),'subtle'):'')+'</div>';
+ }
+ function sync(){
+  badge();
+  const el=$('.soc');
+  if(!el)return;
+  el.classList.toggle('showProfile',detail);
+  $('.socTabs').innerHTML=tabs();
+  $('.socListing').innerHTML=failed?showStatus(errorText(),true):loading&&!users.length?showStatus(T('Зареждане…','Loading…')):listing()+
+   (more?act('more','',T('Покажи още','Show more'),'socLoadMore subtle'):'');
+  $('.socRight').innerHTML=profile(pick);
+  $('.socLookup button').classList.toggle('gone',!q);
+  const own=$('.socHero .myCode');
+  if(own&&identity?.handle)own.innerHTML='@'+esc(identity.handle)+' '+ico('copy',14);
+  for(const b of document.querySelectorAll('.socActions button,.socLoadMore'))b.disabled=busy||loading;
+  el.setAttribute('aria-busy',String(loading||busy))
+ }
+ function operateFirst(){
+   const firstRow=filtered()[0];
+   pick=firstRow||null;issue=false;
+   sync();
+   if(pick&&!small()&&!demoMode)inspect(pick.id,false)
+ }
+ async function refresh({append=false,retain=false,chosen=null}={}){
+  if(!active()||demoMode)return;
+  const n=++serial,run=authRun;
+  ++peek;++noticeRun;clearTimeout(debounce);failed=issue=false;
+  const prior=retain?pick?.id:null;
+  loading=true;
+  if(!append&&!retain){pick=null;users=[];detail=false;confirming=false}
+  sync();
+  try{
+   const params=new URLSearchParams({view:tab,q:q.trim(),offset:String(append?users.length:0)});
+   const data=await api('friends?'+params,{cache:'no-store'});
+   if(n!==serial||!active()||run!==authRun)return;
+   if(identity?.uid&&identity.uid!==data.uid)throw Error('account_changed');
+   identity={uid:data.uid,handle:data.handle};
+   updateCounts(data.counts);more=data.more;
+   const rows=append?users.concat(data.people):data.people;
+   users=[...new Map(rows.map(u=>[u.id,u])).values()];
+   for(const u of users)rel[u.id]=u.relation;
+   loading=false;
+   if(chosen){await inspect(chosen,true);return}
+   if(append){sync();if(pick&&!pick.f&&!small())inspect(pick.id,detail);return}
+   if(prior&&users.some(u=>u.id===prior)){
+    await inspect(prior,detail);return
+   }
+   detail=false;operateFirst();
+  }catch(e){
+   if(n!==serial||run!==authRun||!active())return;
+   loading=false;failed=true;pick=null;detail=false;sync()
+  }
+ }
+ async function inspect(id,openDetail){
+  confirming=false;issue=false;detail=openDetail;
+  if(demoMode){pick=users.find(u=>u.id===id);sync();return}
+  const n=++peek;
+  const local=users.find(u=>u.id===id);
+  pick=local||{id};sync();
+  try{
+   const data=await api('friends?person='+encodeURIComponent(id),{cache:'no-store'});
+   if(n!==peek||!active())return;
+   if(!live()||identity.uid!==data.owner)throw Error('account_changed');
+   pick=selected(data.person);rel[id]=pick.relation;
+   if(local)Object.assign(local,{name:pick.name,handle:pick.handle,ava:pick.ava});
+   sync()
+  }catch(e){if(n===peek&&active()){issue=true;sync()}}
+ }
+ function first(){pick=filtered()[0]||null;confirming=false;detail=false}
+ function find(){
+   confirming=false;detail=false;clearTimeout(debounce);
+   if(demoMode){first();sync();return}
+   ++peek;++serial;failed=issue=false;loading=true;users=[];pick=null;sync();
+   debounce=setTimeout(()=>refresh(),210)
+ }
+ function patch(m){
+  if(!active())return;
+  const button=document.querySelector('.socPoster[data-id="'+m.k+'"]');
+  if(button&&!button.querySelector('img')&&movieData(m).poster)button.outerHTML=showPoster(m.k)
+ }
+ document.addEventListener('error',e=>{
+   if(e.target.matches?.('.socPoster img'))e.target.remove()
+ },true);
+
+
+ const dot=()=>counts('in')?'<i class="socDot" aria-hidden="true"></i>':'';
+ function menuButton(){
+  const n=counts('in');
+  return '<button type="button" data-t="friends"'+(S.tab==='friends'?' aria-current="page"':'')+'>'+ico('people',19)+t('friends')+(n?'<b class="socBadge" aria-label="'+T('Получени покани','Friend requests')+' '+n+'">'+n+'</b>':'')+'</button>';
+ }
+ const small=()=>matchMedia('(max-width: 820px)').matches;
+ const name=u=>'<strong>'+esc(u.name)+'</strong><span>@'+esc(u.handle||u.id)+'</span>';
+ const person=u=>Profiles.avatar(u.ava);
+ const common=u=>u.f.filter(k=>pr(k).f).length;
+ const num=(n,singular,many)=>n+' '+(n===1?singular:many);
+ const commonText=u=>T(num(common(u),'общ любим филм','общи любими филма'),num(common(u),'shared favorite','shared favorites'));
+ function filtered(){
+  if(!demoMode)return users;
+  const str=q.toLowerCase().trim().replace(/^@/,'');
+  if(q.trim())return users.filter(u=>[u.id,u.name.toLowerCase()].some(s=>s.includes(str)));
+  return users.filter(u=>tab==='find'?(!rel[u.id]||rel[u.id]==='out'):tab==='mine'?rel[u.id]==='friend':['in','out'].includes(rel[u.id]));
+ }
+ function act(action,id,content,cls='',label=''){
+  return `<button type="button" class="${cls}" data-social="${action}" data-id="${id}" ${label?'aria-label="'+esc(label)+'" title="'+esc(label)+'"':''}>${content}</button>`
+ }
+ function actions(u,full=false){
+  const id=u.id,mode=rel[id];
+  if(mode==='in')return act('accept',id,ico('ok',17)+T('Приеми','Accept'),'p accept')+act('decline',id,full?T('Откажи','Decline'):ico('close',17),'subtle',T('Откажи','Decline'));
+  if(mode==='out')return act('cancel',id,ico('clock',16)+(full?T('Отмени поканата','Cancel request'):T('Изпратена','Pending')),'subtle pending',T('Отмени поканата','Cancel request'));
+  if(mode==='friend'){
+   if(!full)return act('person',id,ico('next',16),'subtle',T('Отвори профил','Open profile'));
+   if(confirming)return act('remove',id,T('Премахни','Remove'),'p')+act('keep',id,T('Отказ','Cancel'),'subtle');
+   return '<span class="socFriends">'+ico('ok',17)+T('Приятели','Friends')+'</span>'+act('ask',id,T('Премахни','Remove'),'subtle')
+  }
+  return act('send',id,ico('invite',17)+(full?T('Добави приятел','Add friend'):T('Добави','Add')),'p',T('Добави','Add')+' '+u.name)
+ }
+ function row(u){
+  return `<div class="socRow ${u.id===pick?.id?'sel':''}" data-uid="${u.id}">
+   ${act('person',u.id,person(u)+'<span class="socWho">'+name(u)+'</span>','socPerson')}
+   <div class="socActions">${actions(u)}</div></div>`
+ }
+ function group(heading,list){
+  if(!list.length)return '';
+  return '<h3 class="socCat">'+heading+'</h3><div class="socRows">'+list.map(row).join('')+'</div>';
+ }
+ function listing(){
+  const all=filtered();
+  const view=q.trim()?'search':tab;
+  if(!all.length){
+   if(!demoMode&&view==='find')return showStatus(T('Засега няма нови профили. Дай своето @име на приятел или потърси неговото.','No new profiles yet. Share your @username or search for a friend.'));
+   const text=view==='search'?T('Няма такъв профил.','No matching profile.'):view==='invites'?T('Нямаш чакащи покани.','No pending requests.'):view==='find'?T('Вече познаваш всички тук.','You know everyone here.'):T('Все още нямаш приятели.','No friends yet.');
+   return '<div class="socEmpty">'+ico('people',32)+'<p>'+text+'</p>'+act('switch',view==='find'?'mine':'find',view==='find'?T('Моите приятели','My friends'):T('Открий хора','Discover people'),'subtle')+'</div>'
+  }
+  if(view==='invites')return group(T('Получени','Received'),all.filter(u=>rel[u.id]==='in'))+group(T('Изпратени','Sent'),all.filter(u=>rel[u.id]==='out'));
+  return group(view==='search'?T('Резултати','Results'):tab==='find'?T('Предложения','Suggestions'):T('Моите приятели','My friends'),all)
+ }
+ function showPoster(k){
+  const m=MOVIES.find(m=>m.k===k);if(!m)return '';
+  const src=movieData(m).poster;
+  const image=src?'<img loading="lazy" alt="" src="'+esc(src)+'">':ico('film',32);
+  return '<button class="socPoster" data-social="movie" data-id="'+esc(k)+'" aria-label="'+esc(m.t)+'">'+image+'<span>'+esc(m.t)+'</span></button>'
+ }
+ function profile(u){
+  const back='<div class="socBack">'+act('back','',ico('back',20)+t('friends'))+'</div>';
+  if(!u)return !small()&&!loading&&!failed?'<div class="socIdle"><div class="socBanner">'+Profiles.landscape('b2')+'</div><h2>'+T('Намери приятел','Find friends')+'</h2><p>'+T('Потърси приятел по име и отвори профила му, за да видиш кои любими филми имате и двамата.','Search by name and select a profile to see the movies you both love.')+'</p></div>':'';
+  if(issue)return back+showStatus(errorText(),true);
+  if(!u.f)return back+showStatus(T('Зареждане…','Loading…'));
+  const status=rel[u.id];
+  const commonFilms=u.f.filter(k=>pr(k).f);
+  const others=u.f.filter(k=>!pr(k).f);
+  const films=commonFilms.length?commonFilms:u.f;
+  let blurb='';
+  if(status==='in')blurb=ico('mail',17)+T('Иска да сте приятели','Sent you a friend request');
+  if(status==='out')blurb=ico('clock',16)+T('Поканата е изпратена','Request sent');
+  if(status==='friend')blurb=ico('people',17)+T('Вече сте приятели','You are friends');
+  if(!status)blurb=ico('star',16)+commonText(u);
+  if(confirming)blurb=T('Премахване от приятели?','Remove from friends?');
+  return `<div class="socBack">${act('back','',ico('back',20)+t('friends'))}</div>
+    <div class="socPreview">
+      <div class="socBanner">${Profiles.landscape(u.art)}</div>
+      <div class="socIdentity">${person(u)}<h2>${esc(u.name)}</h2><span>@${esc(u.handle||u.id)}</span></div>
+      <p class="socBio" dir="auto">${esc(demoMode?T(...u.bio):u.bio)}</p>
+      <div class="socStatus ${status||''}">${blurb}</div>
+      <div class="socActions bigActions">${actions(u,true)}</div>
+    </div>
+    ${films.length?filmGroup(commonFilms.length?T('Общи любими филми','Shared favorites'):T('Любими филми','Favorite movies'),films):
+     '<p class="socMenuHint">'+(status==='friend'?T('Още няма любими филми.','No favorites yet.'):T('Още нямате общи любими филми.','No shared favorites yet.'))+'</p>'}
+    ${commonFilms.length&&others.length&&status==='friend'?filmGroup(T('Други любими филми','Other favorites'),others):''}`
+ }
+ function filmGroup(title,keys){
+  return '<div class="socMovies"><h3 class="socCat">'+title+' <b>'+keys.length+'</b></h3><div class="socPosters">'+keys.map(showPoster).join('')+'</div></div>'
+ }
+ function tabs(){
+  const c=counts('in'),m=counts('friend');
+  return [['find',T('Открий','Discover')],['invites',T('Покани','Requests')+(c?'<b>'+c+'</b>':'')],['mine',T('Приятели','Friends')+'<b class="muted">'+m+'</b>']].map(([v,label])=>act('switch',v,label,tab===v&&!q.trim()?'chosen':'')).join('');
+ }
+ function view(){
+  const head=T('Приятели','Friends');
+  const placeholder=T('Търси по име или @потребител','Search by name or @username');
+  return `<div class="soc ${detail?'showProfile':''}">
+    <section class="socLeft">
+     <div class="socHero">${Profiles.landscape('b1')}<div><h2>${head}</h2>
+      ${act('copy','','@'+esc(identity?.handle||'…')+' '+ico('copy',14),'myCode',T('Копирай моето потребителско име','Copy my username'))}</div>
+     </div>
+     <div class="socLookup">${ico('search',20)}<input type="text" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="60" aria-label="${placeholder}" placeholder="${placeholder}" id="socInput" value="${esc(q)}">
+     ${act('clear','',ico('close',16),q?'':'gone',T('Изчисти','Clear'))}</div>
+     <div class="socTabs">${tabs()}</div>
+     <div class="socListing">${listing()}</div>
+     <div class="socNote">${demoMode?`<span>${T('Демо · Няма реални покани','Demo · No real requests')}</span>${act('reset','',ico('reload',14)+T('Отначало','Reset'))}`:'<span>'+T('Сподели своето @име с приятел.','Share your @username with a friend.')+'</span>'+act('refresh','',ico('reload',14)+T('Обнови','Refresh'))}</div>
+    </section>
+    <section class="socRight">${profile(pick)}</section>
+   </div>`
+ }
+ function resultMessage(action,u){
+  const nick='@'+(u.handle||u.id);
+  return ({
+   send:T('Изпрати покана на ','Request sent to ')+nick,
+   cancel:T('Поканата е отменена.','Request canceled.'),
+   decline:T('Отказа поканата.','Request declined.'),
+   accept:T('Вече сте приятели с ','You are now friends with ')+u.name,
+   remove:T('Профилът е премахнат от приятели.','Friend removed.')
+  })[action]
+ }
+ async function change(action,u){
+  if(busy||loading||!u)return;
+  const id=u.id,run=authRun;
+  const stay=detail&&['send','accept'].includes(action);
+  const old=rel[id];
+  confirming=false;
+  if(!demoMode){
+   if(!live())return;
+   busy=true;++noticeRun;++peek;sync();
+   try{
+    const data=await api('friends',{method:'POST',body:{action,target:id,owner:identity.uid}});
+    if(run!==authRun)return;
+    updateCounts(data.counts)
+   }catch(e){
+    if(run!==authRun)return;
+    busy=false;
+    const warning=e.message==='friend_changed'?T('Поканата вече е променена.','That request changed.'):
+     ['auth','account_changed'].includes(e.message)?T('Влез отново в профила си.','Sign in again.'):T('Промяната не е записана. Опитай отново.','Could not save. Try again.');
+    Profiles.toast(warning);if(active())refresh();return
+   }
+   busy=false;
+  }
+  if(action==='send')rel[id]='out';else if(action==='accept')rel[id]='friend';else delete rel[id];
+  Profiles.toast(resultMessage(action,u));
+  if(!active())return;
+  if(action==='accept'){tab='mine';q='';$('#socInput').value=''}
+  if(demoMode){
+    pick=u;detail=stay;
+    if(!filtered().includes(u))first();
+    sync()
+  }else if(stay){
+    await refresh({chosen:id})
+  }else{
+    detail=false;pick=u;await refresh({retain:old!=='in'||action==='accept'})
+  }
+  if(small()&&!stay)window.scrollTo(0,0)
+ }
+ function handle(e){
+  const btn=e.target.closest('button');
+  if(!btn)return false;
+  if(btn.dataset.t==='friends'){
+   if(active()){home();if(demoMode)first();else refresh()}
+   return false
+  }
+  const action=btn.dataset.social,id=btn.dataset.id;
+  if(!action)return false;
+  Profiles.menu(false);
+  if(action==='linked'){requested=id;Profiles.navigate('friends');return true}
+  if(action==='movie'){
+   open(id);
+   $('#dlg .myProgress')?.insertAdjacentHTML('beforebegin','<strong>'+T('Моят напредък','My progress')+'</strong>');
+   return true
+  }
+  if(action==='copy'){
+   if(!identity?.handle)return true;
+   const code='@'+identity.handle;
+   const fallback=()=>window.prompt(T('Копирай името си','Copy your username'),code);
+   if(navigator.clipboard?.writeText)navigator.clipboard.writeText(code).then(()=>Profiles.toast(T('Копирано ','Copied ')+code)).catch(fallback);else fallback();
+   return true
+  }
+  if(busy)return true;
+  if(action==='reset'&&demoMode){startDemo();$('#socInput').value='';sync();Profiles.toast(T('Демото започна отначало.','Demo reset.'));return true}
+  if(action==='clear'||action==='switch'){
+   q='';$('#socInput').value='';tab=action==='switch'?id:'find';detail=false;confirming=false;
+   if(demoMode){first();sync()}else refresh();
+   if(action==='clear')$('#socInput').focus();return true
+  }
+  if(action==='refresh'||action==='retry'){refresh();return true}
+  if(action==='more'){refresh({append:true});return true}
+  if(action==='back'){
+   detail=false;confirming=false;
+   if(!demoMode)refresh({retain:true});else sync();window.scrollTo(0,0);return true
+  }
+  if(action==='person'){
+   inspect(id,true);if(small())window.scrollTo(0,0);return true
+  }
+  const u=pick?.id===id?pick:users.find(a=>a.id===id);
+  if(!u)return true;
+  if(action==='ask'||action==='keep'){confirming=action==='ask';sync();return true}
+  if(['send','accept','decline','cancel','remove'].includes(action))change(action,u);
+  return true
+ }
+ document.addEventListener('input',e=>{if(e.target.id!=='socInput')return;q=e.target.value;find()});
+ document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||!active()||document.querySelector('dialog[open]'))return;
+  if(e.target.id==='socInput'&&e.key==='Enter'){
+    e.preventDefault();if(loading)refresh();else $('.socListing .socPerson')?.click()
+  }else if(e.key==='Escape'){
+   if(detail){$('.socBack button')?.click()}else if(q)$('.socLookup button')?.click()
+  }
+ });
+ reset();return {reset,view,handle,dot,menuButton,rendered,check,startDemo,signedIn,updated,patch};
 })();
 
 boot();
