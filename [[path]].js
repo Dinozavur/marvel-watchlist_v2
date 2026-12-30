@@ -148,22 +148,28 @@ const peopleFields=`h.uid AS id,h.handle,COALESCE(p.name,'WebHead') AS name,COAL
        WHEN r.sender IS NOT NULL THEN 'in' ELSE '' END AS relation`;
 
 // Category membership follows the catalog, not the historical movie key prefix.
-const PHASE_KEYS=["p1","p2","p3","p4","p5","p6"];
-const PHASE_FOR={"p1-0":"p1","p1-1":"p1","p1-2":"p1","p1-3":"p1","p1-4":"p1","p1-5":"p1","p2-6":"p2","p2-7":"p2","p2-8":"p2","p2-9":"p2","p2-10":"p2","p2-11":"p2","p3-12":"p3","p3-13":"p3","p3-14":"p3","p3-15":"p3","p3-16":"p3","p3-17":"p3","p3-18":"p3","p3-19":"p3","p3-20":"p3","p3-21":"p3","p3-22":"p3","p4-23":"p4","p4-24":"p4","p4-25":"p4","p4-26":"p4","p4-27":"p4","p4-28":"p4","p4-29":"p4","p5-30":"p5","p5-31":"p5","p5-32":"p5","p5-33":"p5","p5-34":"p5","p5-35":"p5","p5-36":"p6","up-38":"p6","up-37":"p6"};
-const FIXED_IDS={"xmen-70":293660,"xmen-71":383498,"ot-72":9480,"ot-73":9947,"ot-74":1927,"ot-75":7220,"ot-76":13056,"ot-77":1250,"ot-78":71676,"up-39":1003598,"up-79":1293690,"up-80":1738010,"up-81":1386618};
-// Runtime fallback from this watchlist’s own movie cache. Prefer current metadata.
-const MOVIE_MINUTES={"p1-0":126,"p1-1":114,"p1-2":124,"p1-3":115,"p1-4":124,"p1-5":143,"p2-6":130,"p2-7":112,"p2-8":136,"p2-9":121,"p2-10":141,"p2-11":117,"p3-12":147,"p3-13":115,"p3-14":137,"p3-15":133,"p3-16":131,"p3-17":135,"p3-18":149,"p3-19":119,"p3-20":124,"p3-21":181,"p3-22":129,"p4-23":134,"p4-24":132,"p4-25":156,"p4-26":148,"p4-27":126,"p4-28":119,"p4-29":162,"p5-30":125,"p5-31":150,"p5-32":105,"p5-33":128,"p5-34":119,"p5-35":127,"p5-36":115,"up-38":145,"up-37":152,"up-39":0,"up-79":0,"up-80":0,"up-81":0,"sp-40":55,"sp-41":45,"ot-62":121,"ot-63":127,"ot-64":139,"ot-65":136,"ot-66":141,"sony-42":112,"sony-43":97,"sony-44":105,"sony-45":117,"sony-46":127,"sony-47":109,"xmen-48":104,"xmen-49":133,"xmen-50":104,"xmen-51":107,"xmen-52":132,"xmen-53":126,"xmen-54":132,"xmen-70":108,"xmen-55":144,"xmen-56":137,"xmen-71":120,"xmen-57":114,"xmen-58":94,"ot-59":121,"ot-60":117,"ot-72":103,"ot-74":138,"ot-75":124,"ot-61":113,"ot-73":97,"ot-67":125,"ot-77":114,"ot-68":92,"ot-76":102,"ot-78":96,"ot-69":100};
-// Both the account and accepted-friend views use the same definitions.
-// Only statistics, never the watched titles or personal notes, leave the friends API.
-function watchTotals(rows){
+const PACKS = {"marvel":{"phases":["p1","p2","p3","p4","p5","p6"],"forKey":{"p1-0":"p1","p1-1":"p1","p1-2":"p1","p1-3":"p1","p1-4":"p1","p1-5":"p1","p2-6":"p2","p2-7":"p2","p2-8":"p2","p2-9":"p2","p2-10":"p2","p2-11":"p2","p3-12":"p3","p3-13":"p3","p3-14":"p3","p3-15":"p3","p3-16":"p3","p3-17":"p3","p3-18":"p3","p3-19":"p3","p3-20":"p3","p3-21":"p3","p3-22":"p3","p4-23":"p4","p4-24":"p4","p4-25":"p4","p4-26":"p4","p4-27":"p4","p4-28":"p4","p4-29":"p4","p5-30":"p5","p5-31":"p5","p5-32":"p5","p5-33":"p5","p5-34":"p5","p5-35":"p5","p5-36":"p6","up-38":"p6","up-37":"p6"},"minutes":{"p1-0":126,"p1-1":114,"p1-2":124,"p1-3":115,"p1-4":124,"p1-5":143,"p2-6":130,"p2-7":112,"p2-8":136,"p2-9":121,"p2-10":141,"p2-11":117,"p3-12":147,"p3-13":115,"p3-14":137,"p3-15":133,"p3-16":131,"p3-17":135,"p3-18":149,"p3-19":119,"p3-20":124,"p3-21":181,"p3-22":129,"p4-23":134,"p4-24":132,"p4-25":156,"p4-26":148,"p4-27":126,"p4-28":119,"p4-29":162,"p5-30":125,"p5-31":150,"p5-32":105,"p5-33":128,"p5-34":119,"p5-35":127,"p5-36":115,"up-38":145,"up-37":152,"up-39":0,"up-79":0,"up-80":0,"up-81":0,"sp-40":55,"sp-41":45,"ot-62":121,"ot-63":127,"ot-64":139,"ot-65":136,"ot-66":141,"sony-42":112,"sony-43":97,"sony-44":105,"sony-45":117,"sony-46":127,"sony-47":109,"xmen-48":104,"xmen-49":133,"xmen-50":104,"xmen-51":107,"xmen-52":132,"xmen-53":126,"xmen-54":132,"xmen-70":108,"xmen-55":144,"xmen-56":137,"xmen-71":120,"xmen-57":114,"xmen-58":94,"ot-59":121,"ot-60":117,"ot-72":103,"ot-74":138,"ot-75":124,"ot-61":113,"ot-73":97,"ot-67":125,"ot-77":114,"ot-68":92,"ot-76":102,"ot-78":96,"ot-69":100}},"power-rangers":{"phases":["zordon","post","disney","neo","hasbro"],"forKey":{"pr-mm1":"zordon","pr-mm2":"zordon","pr-9070":"zordon","pr-mm3":"zordon","pr-alien":"zordon","pr-zeo":"zordon","pr-6499":"zordon","pr-turbo":"zordon","pr-space":"zordon","pr-galaxy":"post","pr-lightspeed":"post","pr-time":"post","pr-wild":"post","pr-ninja-storm":"disney","pr-thunder":"disney","pr-spd":"disney","pr-mystic":"disney","pr-overdrive":"disney","pr-jungle":"disney","pr-rpm":"disney","pr-samurai":"neo","pr-clash":"neo","pr-super-samurai":"neo","pr-megaforce":"neo","pr-super-mega":"neo","pr-charge":"neo","pr-super-charge":"neo","pr-305470":"neo","pr-steel":"neo","pr-super-steel":"neo","pr-beast1":"hasbro","pr-beast2":"hasbro","pr-dino1":"hasbro","pr-dino2":"hasbro","pr-once":"hasbro","pr-cosmic":"hasbro"},"minutes":{"pr-mm1":1320,"pr-mm2":1144,"pr-9070":95,"pr-mm3":726,"pr-alien":220,"pr-zeo":1100,"pr-6499":99,"pr-turbo":990,"pr-space":946,"pr-galaxy":990,"pr-lightspeed":880,"pr-time":880,"pr-wild":880,"pr-ninja-storm":836,"pr-thunder":836,"pr-spd":836,"pr-mystic":704,"pr-overdrive":704,"pr-jungle":704,"pr-rpm":704,"pr-samurai":484,"pr-clash":45,"pr-super-samurai":484,"pr-megaforce":484,"pr-super-mega":440,"pr-charge":484,"pr-super-charge":484,"pr-305470":124,"pr-steel":484,"pr-super-steel":484,"pr-beast1":484,"pr-beast2":484,"pr-dino1":484,"pr-dino2":484,"pr-once":56,"pr-cosmic":220}}};
+const FIXED_IDS = {"xmen-70":293660,"xmen-71":383498,"ot-72":9480,"ot-73":9947,"ot-74":1927,"ot-75":7220,"ot-76":13056,"ot-77":1250,"ot-78":71676,"up-39":1003598,"up-79":1293690,"up-80":1738010,"up-81":1386618,"pr-9070":9070,"pr-6499":6499,"pr-305470":305470};
+const MOVIE_MINUTES = Object.assign({},...Object.values(PACKS).map(pack=>pack.minutes));
+const EPISODES={"pr-mm1":60,"pr-mm2":52,"pr-mm3":33,"pr-alien":10,"pr-zeo":50,"pr-turbo":45,"pr-space":43,"pr-galaxy":45,"pr-lightspeed":40,"pr-time":40,"pr-wild":40,"pr-ninja-storm":38,"pr-thunder":38,"pr-spd":38,"pr-mystic":32,"pr-overdrive":32,"pr-jungle":32,"pr-rpm":32,"pr-samurai":22,"pr-super-samurai":22,"pr-megaforce":22,"pr-super-mega":20,"pr-charge":22,"pr-super-charge":22,"pr-steel":22,"pr-super-steel":22,"pr-beast1":22,"pr-beast2":22,"pr-dino1":22,"pr-dino2":22,"pr-cosmic":10};
+const forCollection = url => {
+  const name=url.searchParams.get('series')??'marvel';
+  return Object.hasOwn(PACKS,name)?PACKS[name]:null;
+};
+// Only aggregate viewing information is returned to an accepted friend.
+
+function watchTotals(rows,scope){
+  const {phases:PHASE_KEYS,forKey:PHASE_FOR,minutes:MOVIE_MINUTES}=scope;
   const fresh=()=>({watched:0,minutes:0,unknown:0});
   const summary={...fresh(),phases:Object.fromEntries(PHASE_KEYS.map(c=>[c,fresh()]))};
-  for(const {k,runtime,tmdb} of rows){
+  for(const {k,runtime,tmdb,partial} of rows){
     if(!Object.hasOwn(MOVIE_MINUTES,k))continue;
-    const valid=!FIXED_IDS[k] || tmdb===FIXED_IDS[k];
+    const valid=!EPISODES[k] && (!FIXED_IDS[k] || tmdb===FIXED_IDS[k]);
     const mins=valid&&Number.isSafeInteger(runtime)&&runtime>0?runtime:MOVIE_MINUTES[k];
     const phase=summary.phases[PHASE_FOR[k]];
     for(const entry of phase?[summary,phase]:[summary]){
+      if(partial===-1)continue;
+      if(partial>0 && EPISODES[k]){entry.minutes+=22*Math.min(EPISODES[k],partial);entry.portion=(entry.portion||0)+Math.min(1,partial/EPISODES[k]);continue}
       entry.watched++;
       if(mins)entry.minutes+=mins;
       else entry.unknown++;
@@ -174,20 +180,21 @@ function watchTotals(rows){
 
 // Require an accepted pair in the same read as the watching totals.
 // A left join produces a zero summary for a friend with no watched films.
-function friendWatchQuery(db,viewer,uid){
-  return db.prepare(`SELECT p.movie_key AS k,
+function friendWatchQuery(db,viewer,uid,scope){
+  return db.prepare(`SELECT p.movie_key AS k, CASE WHEN p.watched=1 THEN 0 ELSE COALESCE(ep.completed,-1) END AS partial,
     CASE WHEN json_valid(c.json) THEN json_extract(c.json,'$.runtime') END AS runtime,
     CASE WHEN json_valid(c.json) THEN json_extract(c.json,'$.id') END AS tmdb
     FROM friend_handles h
     JOIN friendships f ON f.lo=MIN(?1,h.user_id) AND f.hi=MAX(?1,h.user_id) AND f.accepted=1
-    LEFT JOIN progress p ON p.user_id=h.user_id AND p.watched=1
+    LEFT JOIN progress p ON p.user_id=h.user_id
       AND p.movie_key IN (SELECT key FROM json_each(?3))
+    LEFT JOIN pr_episodes ep ON ep.user_id=h.user_id AND ep.movie_key=p.movie_key
     LEFT JOIN tmdb_cache c ON c.movie_key=p.movie_key
     WHERE h.uid=?2 AND h.user_id<>?1`)
-    .bind(viewer,uid,JSON.stringify(MOVIE_MINUTES));
+    .bind(viewer,uid,JSON.stringify(scope.minutes));
 }
-function friendTotals(rows){
-  return rows.length?{summary:watchTotals(rows)}:{};
+function friendTotals(rows,scope){
+  return rows.length?{summary:watchTotals(rows,scope)}:{};
 }
 
 async function friendAPI(req,url,db,user){
@@ -237,6 +244,8 @@ async function friendAPI(req,url,db,user){
     return profileResult({ok:true,counts:summary.results[0]});
   }
   if(params.has('person')){
+    const scope=forCollection(url);
+    if(!scope)return profileError('bad_collection');
     const uid=params.get('person');
     if(!/^[a-f0-9]{24}$/.test(uid))return profileError('bad_input');
     // Until acceptance, disclose only movies that both people have already marked as favorites.
@@ -245,14 +254,14 @@ async function friendAPI(req,url,db,user){
         directoryJoin+' AND h.uid=?2').bind(self,uid),
       db.prepare(`SELECT fav.movie_key AS k FROM friend_handles h
        JOIN progress fav ON h.user_id=fav.user_id AND fav.fav=1
-       WHERE h.uid=?2 AND h.user_id<>?1 AND (
+       WHERE h.uid=?2 AND h.user_id<>?1 AND fav.movie_key IN (SELECT key FROM json_each(?3)) AND (
         EXISTS(SELECT 1 FROM friendships WHERE lo=MIN(h.user_id,?1) AND hi=MAX(h.user_id,?1) AND accepted=1)
         OR EXISTS(SELECT 1 FROM progress own WHERE own.user_id=?1 AND own.fav=1 AND own.movie_key=fav.movie_key)
-       ) LIMIT 256`).bind(self,uid),
-      friendWatchQuery(db,self,uid)
+       ) LIMIT 256`).bind(self,uid,JSON.stringify(scope.minutes)),
+      friendWatchQuery(db,self,uid,scope)
     ]);
     if(!person.results.length)return profileError('not_found',404);
-    return profileResult({owner:own.uid,person:{...person.results[0],f:films.results.map(x=>x.k),...(person.results[0].relation==='friend'?friendTotals(report.results):{})}});
+    return profileResult({owner:own.uid,person:{...person.results[0],f:films.results.map(x=>x.k),...(person.results[0].relation==='friend'?friendTotals(report.results,scope):{})}});
   }
   if(params.get('view')==='counts'){
     return profileResult({...own,counts:await friendCounts(db,self).first()});
@@ -298,13 +307,15 @@ async function handleProfile(req,url,db,u) {
   }
   const identity=await directoryEntry(db,u.id);
   if(url.searchParams.has('id')){
+    const scope=forCollection(url);
+    if(!scope)return profileError('bad_collection');
     const id=url.searchParams.get('id');
     if(method!=='GET'||!/^[a-f0-9]{32}$/.test(id))return profileError('not_found',404);
     const friend=await db.prepare('SELECT '+fields+',h.handle,h.uid FROM profiles p LEFT JOIN friend_handles h ON h.user_id=p.user_id WHERE p.link=?1').bind(id).first();
     if(!friend)return profileError('not_found',404);
     const {results}=await db.prepare(`SELECT p.movie_key AS k FROM progress p
-        JOIN profiles f ON p.user_id=f.user_id WHERE f.link=?1 AND p.fav=1`).bind(id).all();
-    const stats=friend.uid?friendTotals((await friendWatchQuery(db,u.id,friend.uid).all()).results):{};
+        JOIN profiles f ON p.user_id=f.user_id WHERE f.link=?1 AND p.fav=1 AND p.movie_key IN (SELECT key FROM json_each(?2))`).bind(id,JSON.stringify(scope.minutes)).all();
+    const stats=friend.uid?friendTotals((await friendWatchQuery(db,u.id,friend.uid,scope).all()).results,scope):{};
     return profileResult({...friend,favorites:results.map(r=>r.k),...stats});
   }
   
@@ -358,6 +369,22 @@ async function handleProfile(req,url,db,u) {
   identity.handle=handle;
   if(!result.meta.changes)return profileError('stale',409);
   return owner(await read());
+}
+
+const episodeSchema = `CREATE TABLE IF NOT EXISTS pr_episodes (
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ movie_key TEXT NOT NULL, completed INTEGER NOT NULL CHECK(completed>0 AND completed<=60),
+ PRIMARY KEY(user_id,movie_key)
+)`;
+const preparedDatabases = new WeakSet();
+async function ensureEpisodes(db){
+ if(preparedDatabases.has(db))return;
+ await db.batch([db.prepare(episodeSchema),db.prepare(`CREATE TABLE IF NOT EXISTS pr_episode_picks (
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ movie_key TEXT NOT NULL, picks TEXT NOT NULL,
+ PRIMARY KEY(user_id,movie_key)
+ )`)]);
+ preparedDatabases.add(db);
 }
 
 export async function onRequest({ request: req, env }) {
@@ -433,6 +460,21 @@ export async function onRequest({ request: req, env }) {
       });
     }
 
+    // Optional demo cache. No account data, no progress writes and no upstream requests.
+    if(p[0]==='demo' && M==='GET'){
+      const output=Object.create(null);
+      const rows=await env.DB.prepare('SELECT movie_key,json FROM tmdb_cache WHERE movie_key IN (SELECT key FROM json_each(?1))').bind(JSON.stringify(MOVIE_MINUTES)).all();
+      for(const row of rows.results){
+        try{
+          const d=JSON.parse(row.json),k=row.movie_key;
+          if((k.startsWith('pr-')&&!FIXED_IDS[k])||!d.found||!Number.isSafeInteger(d.id)||(FIXED_IDS[k]&&FIXED_IDS[k]!==d.id))continue;
+          const {id,title,poster,backdrop,overview,rating,runtime,release,trailer}=d;
+          output[k]={found:true,id,title,poster,backdrop,overview,rating,runtime,release,trailer};
+        }catch{}
+      }
+      return J(output,200,{'Cache-Control':'public, max-age=300'});
+    }
+
     // AUTHENTICATION
     const u = await user(req, env);
 
@@ -440,55 +482,83 @@ export async function onRequest({ request: req, env }) {
       return J({ error: 'auth' }, 401);
     }
 
+    if(['progress','reset-series','friends','profile'].includes(p[0]))await ensureEpisodes(env.DB);
     if (p[0] === 'friends') return await friendAPI(req,url,env.DB,u);
     if (p[0] === 'profile') return await handleProfile(req,url,env.DB,u);
     if (p[0] === 'me') {
       return J(u);
     }
 
-    // WATCH PROGRESS
+    // This route is deliberately separate from the legacy unscoped DELETE.
+    if(p[0]==='reset-series' && M==='POST'){
+      if(req.headers.get('origin') && req.headers.get('origin')!==url.origin)return profileError('origin',403);
+      if(req.headers.get('content-type')?.split(';')[0]!=='application/json')return profileError('json',415);
+      const b=await req.json().catch(()=>null);
+      if(b?.owner!==u.id)return profileError('account_changed',409);
+      if(typeof b.series!=='string'||!Object.hasOwn(PACKS,b.series))return profileError('bad_collection');
+      const pack=PACKS[b.series];
+      const keys=JSON.stringify(pack.minutes);
+      const tables=b.series==='power-rangers'?['pr_episode_picks','pr_episodes','progress']:['progress'];
+      await env.DB.batch(tables.map(table=>env.DB.prepare(
+        'DELETE FROM '+table+' WHERE user_id=?1 AND movie_key IN (SELECT key FROM json_each(?2))'
+      ).bind(u.id,keys)));
+      return J({ok:1,series:b.series});
+    }
     if (p[0] === 'progress') {
-
-      if (M === 'GET') {
-        const { results } = await env.DB.prepare(
-          'SELECT movie_key k,watched w,fav f,rating r,note n,watched_at d FROM progress WHERE user_id=?1'
-        ).bind(u.id).all();
-
+      if(M==='GET'){
+        const {results}=await env.DB.prepare(`SELECT p.movie_key k,p.watched w,p.fav f,p.rating r,p.note n,p.watched_at d,
+          ep.completed ep, x.picks picks FROM progress p
+          LEFT JOIN pr_episodes ep ON ep.user_id=p.user_id AND ep.movie_key=p.movie_key
+          LEFT JOIN pr_episode_picks x ON x.user_id=p.user_id AND x.movie_key=p.movie_key
+          WHERE p.user_id=?1 AND p.movie_key IN (SELECT key FROM json_each(?2))`).bind(u.id,JSON.stringify(MOVIE_MINUTES)).all();
+        for(const row of results){
+          if(row.picks) row.picks=JSON.parse(row.picks);
+        }
         return J(results);
       }
-
-      if (M === 'DELETE') {
-        await env.DB.prepare(
-          'DELETE FROM progress WHERE user_id=?1'
-        ).bind(u.id).run();
-
-        return J({ ok: 1 });
-      }
-
-      if (M === 'PUT' && p[1]) {
-        const b = await req.json();
-
-        await env.DB.prepare(`
-          INSERT INTO progress
+      if(M==='DELETE')return profileError('choose_collection',400);
+      if(M==='PUT'&&p[1]){
+        const k=p[1];
+        if(!Object.hasOwn(MOVIE_MINUTES,k)||p.length!==2)return profileError('unknown_movie');
+        if(req.headers.get('origin') && req.headers.get('origin')!==url.origin)return profileError('origin',403);
+        const b=await req.json().catch(()=>null);
+        if(!b|| (b.owner!==undefined&&b.owner!==u.id))return profileError('account_changed',409);
+        const limit=EPISODES[k]||0;
+        if(limit&&b.owner!==u.id)return profileError('account_changed',409);
+        let done=!!b.w, picks=[];
+        if(limit){
+          // Older releases stored a count of consecutive episodes.
+          if(Array.isArray(b.picks)){
+            if(b.picks.length>limit||b.picks.some(i=>!Number.isInteger(i)||i<1||i>limit)||
+              new Set(b.picks).size!==b.picks.length)return profileError('bad_episode');
+            picks=b.picks.slice().sort((a,b)=>a-b);
+            if(done!==(picks.length===limit))return profileError('bad_episode');
+          }else{
+            if(b.picks!=null)return profileError('bad_episode');
+            const count=done?limit:(b.ep??0);
+            if(!Number.isInteger(count)||count<0||count>limit)return profileError('bad_episode');
+            picks=Array.from({length:count},(_,i)=>i+1);
+            done=count===limit;
+          }
+        }
+        const update=env.DB.prepare(`
+          INSERT INTO progress(user_id,movie_key,watched,fav,rating,note,watched_at)
           VALUES(?1,?2,?3,?4,?5,?6,?7)
-          ON CONFLICT(user_id,movie_key)
-          DO UPDATE SET
-            watched=?3,
-            fav=?4,
-            rating=?5,
-            note=?6,
-            watched_at=?7
-        `).bind(
-          u.id,
-          p[1].slice(0, 60),
-          b.w ? 1 : 0,
-          b.f ? 1 : 0,
-          b.r || null,
-          String(b.n || '').slice(0, 2000),
-          b.d || null
-        ).run();
-
-        return J({ ok: 1 });
+          ON CONFLICT(user_id,movie_key) DO UPDATE SET
+          watched=?3,fav=?4,rating=?5,note=?6,watched_at=?7
+        `).bind(u.id,k,done?1:0,b.f?1:0,b.r||null,String(b.n||'').slice(0,2000),done?(b.d||null):null);
+        if(!limit) await update.run();
+        else{
+          const partial=!done&&picks.length;
+          const counter=partial?env.DB.prepare(`INSERT INTO pr_episodes(user_id,movie_key,completed) VALUES(?1,?2,?3)
+            ON CONFLICT(user_id,movie_key) DO UPDATE SET completed=excluded.completed`).bind(u.id,k,picks.length):
+            env.DB.prepare('DELETE FROM pr_episodes WHERE user_id=?1 AND movie_key=?2').bind(u.id,k);
+          const positions=partial?env.DB.prepare(`INSERT INTO pr_episode_picks(user_id,movie_key,picks) VALUES(?1,?2,?3)
+            ON CONFLICT(user_id,movie_key) DO UPDATE SET picks=excluded.picks`).bind(u.id,k,JSON.stringify(picks)):
+            env.DB.prepare('DELETE FROM pr_episode_picks WHERE user_id=?1 AND movie_key=?2').bind(u.id,k);
+          await env.DB.batch([update,counter,positions]);
+        }
+        return J({ok:1});
       }
     }
 
@@ -498,7 +568,7 @@ export async function onRequest({ request: req, env }) {
       const q = url.searchParams.get('q');
       const y = url.searchParams.get('y');
 
-      if (!k || !q) {
+      if (!k || !q || !Object.hasOwn(MOVIE_MINUTES,k) || (k.startsWith('pr-')&&!FIXED_IDS[k])) {
         return J({ error: 'bad_input' }, 400);
       }
 
@@ -513,7 +583,7 @@ export async function onRequest({ request: req, env }) {
         if (row) {
           const data = JSON.parse(row.json);
 
-          if (data?.found && data.poster) {
+          if (data?.found && data.poster && (!FIXED_IDS[k] || data.id===FIXED_IDS[k])) {
             cached = data;
 
             if (Date.now() - row.fetched < 604800000) {
@@ -532,6 +602,7 @@ export async function onRequest({ request: req, env }) {
         .trim();
 
       if (!token) {
+        if(cached)return J(cached);
         return J({
           found: false,
           error: 'tmdb_token_missing'
@@ -586,12 +657,15 @@ export async function onRequest({ request: req, env }) {
 
       try {
 
+        // A title search alone confuses remakes and sequels.
+        let hit=FIXED_IDS[k]?{id:FIXED_IDS[k]}:null;
+        if(!hit){
         // SEARCH MOVIE
         const s = await T(
           `/search/movie?query=${encodeURIComponent(q)}&include_adult=false`
         );
 
-        const hit =
+        hit =
           s.results.find(m =>
             y &&
             (m.release_date || '').startsWith(y) &&
@@ -603,6 +677,7 @@ export async function onRequest({ request: req, env }) {
           ) ||
           (y === 'TBA' ? s.results[0] : null);
 
+        }
         if (!hit) {
           return J({ found: false });
         }
@@ -612,6 +687,7 @@ export async function onRequest({ request: req, env }) {
           `/movie/${hit.id}?append_to_response=videos`
         );
 
+        if(d.id!==hit.id)return J(cached||{found:false});
         // TRAILER
         const tr = (d.videos?.results || [])
           .filter(v =>
