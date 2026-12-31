@@ -1913,6 +1913,31 @@ const Chat=(()=>{
  function status(u){
   return u.timer||u.typing?tx('Пише…','Typing…'):u.online?tx('На линия','Online'):tx('Извън линия','Offline');
  }
+ // Only dismiss on a deliberate gesture in the message history. Scroll events
+ // alone also fire for replies, keyboard resizing and programmatic scrolling.
+ function dismissOnScroll(log){
+  let start=null;
+  const dismiss=()=>{
+   const field=document.activeElement;
+   if(!field?.matches('#chText,#chInside')||!document.body.classList.contains('kbUp'))return;
+   followEnd=false;
+   field.blur();
+  };
+  log.addEventListener('touchstart',e=>{
+   const t=e.touches[0];
+   start=e.touches.length===1?{x:t.clientX,y:t.clientY}:null;
+  },{passive:true});
+  log.addEventListener('touchmove',e=>{
+   if(!start||e.touches.length!==1){start=null;return}
+   const t=e.touches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
+   if(Math.abs(dy)<14||Math.abs(dy)<=Math.abs(dx))return;
+   start=null;
+   dismiss();
+  },{passive:true});
+  log.addEventListener('wheel',e=>{
+   if(!e.ctrlKey&&e.deltaY<0&&-e.deltaY>Math.abs(e.deltaX))dismiss();
+  },{passive:true});
+ }
  function showPanel(){
   const u=current,box=$('.chPanel');
   const label=tx('Напиши съобщение…','Write a message…');
@@ -1936,6 +1961,7 @@ const Chat=(()=>{
    </div>`;
   const log=$('#chLog');
   logSize.disconnect();logSize.observe(log);
+  dismissOnScroll(log);
   log.onscroll=()=>{
    if(log!==$('#chLog')||!log.clientHeight)return;
    followEnd=log.scrollHeight-log.scrollTop-log.clientHeight<32;
@@ -2040,23 +2066,50 @@ const Chat=(()=>{
     row('chNotify',tx('Нови съобщения','New messages'),tx('От приятелите ти на това устройство','From your friends on this device'),enabled)+
     row('chNotifyTyping',tx('Когато някой пише','When a friend starts typing'),tx('Без звук, най-много веднъж на 90 секунди','Silent, at most once every 90 seconds'),enabled&&config.typing));
    const alerts=$('#chNotify'),typing=$('#chNotifyTyping');
+   const test=document.createElement('button');
+   test.type='button';test.className='chLink';test.id='chTestPush';
+   test.textContent=tx('Изпрати пробно известие','Send a test notification');
+   panel.insertBefore(test,info);
    const refresh=()=>{
     alerts.setAttribute('aria-checked',String(enabled));
     typing.setAttribute('aria-checked',String(enabled&&config.typing));
     alerts.disabled=Notification.permission==='denied'&&!enabled;
     typing.disabled=!enabled;
+    test.hidden=!enabled;test.disabled=!enabled;
     info.textContent=Notification.permission==='denied'?denied:
      tx('Текстът на съобщенията остава скрит. Известията спират при изход от профила.','Message text stays private. Signing out turns off notifications.');
    };
    refresh();
+   test.onclick=async()=>{
+    if(!same()||!enabled||!sub||test.disabled)return;
+    alerts.disabled=typing.disabled=test.disabled=true;
+    info.textContent=tx('Изпращане…','Sending…');
+    let message;
+    try{
+     await api('chat/push',{method:'POST',body:{owner,action:'test',endpoint:sub.endpoint}});
+     message=tx('Услугата прие известието. Ако не го виждаш, провери Центъра за известия и режима „Фокус“.','The push service accepted the test. Check Notification Center and Focus settings if you don’t see it.');
+    }catch(error){
+     if(error.message==='device_missing'){
+      enabled=false;config.typing=false;
+      await sub.unsubscribe().catch(()=>{});sub=null;
+      message=tx('Абонаментът е изтекъл. Включи известията отново.','Subscription expired. Turn notifications back on.');
+     }else if(error.message==='slow_down'){
+      message=tx('Изчакай 15 секунди преди нов тест.','Wait 15 seconds before another test.');
+     }else if(error.message==='push_refused'){
+      message=tx('Услугата отказа известието. Изключи и включи известията отново.','The push service rejected the test. Turn notifications off and on again.');
+     }else message=tx('Неуспешно изпращане. Опитай отново след малко.','Could not send the test. Try again shortly.');
+    }
+    if(same()){refresh();info.textContent=message}
+   };
    const change=async event=>{
     const turnOn=event.currentTarget===alerts?!enabled:true;
     const wantsTyping=event.currentTarget===typing?!config.typing:false;
-    alerts.disabled=typing.disabled=true;
+    alerts.disabled=typing.disabled=test.disabled=true;
     info.textContent=tx('Запазване…','Saving…');
     try{
      if(turnOn){
-      if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted'){
+      // Start a new subscription during the tap itself so Safari keeps the user gesture.
+      if(sub&&Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted'){
        refresh();info.textContent=Notification.permission==='denied'?denied:tx('Известията остават изключени.','Notifications are still off.');return
       }
       if(!same())return;
@@ -2249,7 +2302,7 @@ const Chat=(()=>{
   if(restWidth!==innerWidth||!editing){restWidth=innerWidth;restHeight=full}
   const keyboard=Math.max(full,restHeight)-height>105&&(editing||document.body.classList.contains('kbUp'));
   const log=$('#chLog');
-  const pinned=log&&log.clientHeight&&log.scrollHeight-log.scrollTop-log.clientHeight<32;
+  const pinned=followEnd&&log&&log.clientHeight&&log.scrollHeight-log.scrollTop-log.clientHeight<32;
   document.body.classList.toggle('kbUp',!!keyboard);
   if(!active())return;
   const app=$('#app');
@@ -2261,7 +2314,13 @@ const Chat=(()=>{
  window.visualViewport?.addEventListener('scroll',viewport);
  window.addEventListener('resize',viewport);
  window.addEventListener('pageshow',viewport);
- document.addEventListener('focusin',viewport);
+ document.addEventListener('focusin',e=>{
+  if(e.target.id==='chText'){
+   const log=$('#chLog');
+   if(log)followEnd=log.scrollHeight-log.scrollTop-log.clientHeight<32;
+  }
+  viewport();
+ });
  document.addEventListener('focusout',()=>requestAnimationFrame(viewport));
  // Real accounts use session-protected conversation endpoints. Only the open
  // Chat tab polls. Responses are scoped to one account and one selection.

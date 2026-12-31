@@ -479,6 +479,28 @@ async function deviceAPI(req,db,u,b){
   await db.prepare('DELETE FROM wl_chat_devices WHERE session_token=?1').bind(sid).run();
   return profileResult({ok:true});
  }
+ if(b.action==='test'){
+  // Only test an existing subscription for this device and this login. The
+  // client cannot choose a recipient, payload or arbitrary delivery URL.
+  const d=await db.prepare('SELECT * FROM wl_chat_devices WHERE session_token=?1').bind(sid).first();
+  if(!d||d.endpoint!==b.endpoint)return profileError('device_missing',409);
+  const now=Date.now();
+  const [,limit]=await db.batch([
+   db.prepare(`CREATE TABLE IF NOT EXISTS wl_push_tests(
+    sid TEXT PRIMARY KEY REFERENCES sessions(token) ON DELETE CASCADE,
+    last_test INTEGER NOT NULL)`),
+   db.prepare(`INSERT INTO wl_push_tests(sid,last_test) VALUES(?1,?2)
+    ON CONFLICT(sid) DO UPDATE SET last_test=excluded.last_test WHERE last_test<?3`)
+    .bind(sid,now,now-15000)
+  ]);
+  if(!limit.meta.changes)return profileError('slow_down',429);
+  try{
+   const status=await deliverPush(db,keys,d,'test');
+   if(status===404||status===410)return profileError('device_missing',409);
+   if(status<200||status>=300)return profileError('push_refused',502);
+   return profileResult({accepted:true});
+  }catch{return profileError('push_unavailable',503)}
+ }
  const sub=b.subscription;
  if(b.action!=='enable'||b.publicKey!==keys.pub||!pushDestination(sub?.endpoint)||
    typeof sub.keys?.p256dh!=='string'||!/^[A-Za-z0-9_-]{87}=?$/.test(sub.keys.p256dh)||
@@ -506,25 +528,32 @@ async function notifyDevices(db,from,to,kind,messageId=0){
   ORDER BY s.exp DESC LIMIT 8`).bind(to,from,now,Number(typing),now-90000,messageId).all();
  if(!results.length)return;
  const key=await signingKeys(db);
- const vapid={subject:'https://github.com/Dinozavur/marvel-watchlist_v2',publicKey:key.pub,privateKey:key.priv};
- await Promise.allSettled(results.map(async d=>{
-  if(!pushDestination(d.endpoint))return;
+ const deliveries=await Promise.allSettled(results.map(async d=>{
   if(typing){
    const mark=await db.prepare('UPDATE wl_chat_devices SET last_typing=?1 WHERE session_token=?2 AND typing=1 AND last_typing<?3')
     .bind(now,d.session_token,now-90000).run();
    if(!mark.meta.changes)return;
   }
-  const sub={endpoint:d.endpoint,keys:{p256dh:d.p256dh,auth:d.auth}};
-  const payload=await WebPush.buildPushPayload({
-   data:{kind,peer:d.uid,lang:d.lang},
-   options:{ttl:typing?8:3600,urgency:typing?'normal':'high',topic:d.uid}
-  },sub,vapid);
-  const response=await fetch(d.endpoint,{...payload,redirect:'error',signal:AbortSignal.timeout(8000)});
-  if(response.status===410||response.status===404){
-   await db.prepare('DELETE FROM wl_chat_devices WHERE session_token=?1 AND endpoint=?2').bind(d.session_token,d.endpoint).run();
-  }else if(!response.ok)console.warn('Watchlist push status',response.status);
-  await response.body?.cancel();
+  return deliverPush(db,key,d,kind);
  }));
+ if(deliveries.some(r=>r.status==='rejected'))console.warn('Watchlist push delivery failed');
+}
+async function deliverPush(db,key,d,kind){
+ if(!pushDestination(d.endpoint))throw new Error('device');
+ const typing=kind==='typing',test=kind==='test';
+ const vapid={subject:'https://github.com/Dinozavur/marvel-watchlist_v2',publicKey:key.pub,privateKey:key.priv};
+ const sub={endpoint:d.endpoint,keys:{p256dh:d.p256dh,auth:d.auth}};
+ const payload=await WebPush.buildPushPayload({
+  data:{kind,peer:test?'':d.uid,lang:d.lang},
+  options:{ttl:test?60:typing?8:3600,urgency:typing?'normal':'high',topic:test?'watchlist-test':d.uid}
+ },sub,vapid);
+ // Workers supports manual or follow. Keep signed requests on the validated origin.
+ const response=await fetch(d.endpoint,{...payload,redirect:'manual',signal:AbortSignal.timeout(8000)});
+ if(response.status===410||response.status===404){
+  await db.prepare('DELETE FROM wl_chat_devices WHERE session_token=?1 AND endpoint=?2').bind(d.session_token,d.endpoint).run();
+ }else if(!response.ok)console.warn('Watchlist push status',response.status);
+ await response.body?.cancel();
+ return response.status;
 }
 function notifyLater(ctx,db,from,to,kind,messageId){
  // No hard dependency on push. Old accounts work before anyone has enabled it.
