@@ -387,6 +387,158 @@ async function ensureEpisodes(db){
  preparedDatabases.add(db);
 }
 
+// Private one-to-one messages. User identity always comes from the session.
+// Store stable catalog keys, never image URLs or copies of a user's watch progress.
+const chatDDL=[
+  `CREATE TABLE IF NOT EXISTS wl_messages(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    lo INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    hi INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    sender INTEGER NOT NULL,
+    nonce TEXT NOT NULL,
+    body TEXT NOT NULL CHECK(length(body)<=2000),
+    title_key TEXT, episode INTEGER, sent_at INTEGER NOT NULL,
+    heart_lo INTEGER NOT NULL DEFAULT 0, heart_hi INTEGER NOT NULL DEFAULT 0,
+    UNIQUE(sender,nonce), CHECK(lo<hi AND sender IN (lo,hi))
+  )`,
+  'CREATE INDEX IF NOT EXISTS wl_messages_thread ON wl_messages(lo,hi,id)',
+  'CREATE INDEX IF NOT EXISTS wl_messages_rate ON wl_messages(sender,sent_at)',
+  `CREATE TABLE IF NOT EXISTS wl_chat_views(
+    viewer INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    peer INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    seen INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 0,
+    typing INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY(viewer,peer), CHECK(viewer<>peer)
+  )`
+];
+const chatReady=new WeakMap();
+async function ensureChat(db){
+  let ready=chatReady.get(db);
+  if(!ready){
+    ready=db.prepare('SELECT 1 FROM wl_chat_views,wl_messages LIMIT 0').all().catch(e=>{
+      if(!String(e).includes('no such table'))throw e;
+      return db.batch(chatDDL.map(s=>db.prepare(s)));
+    });
+    chatReady.set(db,ready);
+    ready.catch(()=>chatReady.delete(db));
+  }
+  await ready;
+}
+const isUid=x=>typeof x==='string'&&/^[a-f0-9]{24}$/.test(x);
+const chatNumber=x=>Number.isSafeInteger(x)&&x>=0;
+const allowedPair='EXISTS(SELECT 1 FROM friendships WHERE lo=?1 AND hi=?2 AND accepted=1)';
+const chatDirectory=` FROM friendships f
+ JOIN friend_handles h ON h.user_id=CASE WHEN f.lo=?1 THEN f.hi ELSE f.lo END
+ LEFT JOIN profiles p ON p.user_id=h.user_id `;
+const chatWhere=' WHERE (f.lo=?1 OR f.hi=?1) AND f.accepted=1 ';
+async function chatAPI(req,url,db,u){
+  const read=req.method==='GET',qs=url.searchParams;
+  if(!read&&req.method!=='POST')return profileError('method',405);
+  if(req.headers.get('origin')&&req.headers.get('origin')!==url.origin)return profileError('origin',403);
+  if(req.headers.get('sec-fetch-site')==='cross-site')return profileError('origin',403);
+  let b;
+  if(!read){
+    if(req.headers.get('content-type')?.split(';')[0]!=='application/json')return profileError('json',415);
+    if(Number(req.headers.get('content-length'))>16384)return profileError('too_large',413);
+    try{
+      const reader=req.body.getReader(),dec=new TextDecoder('utf-8',{fatal:true});
+      let raw='',size=0;
+      for(;;){
+        const {done,value}=await reader.read();
+        if(done)break;
+        size+=value.byteLength;
+        if(size>16384){await reader.cancel();return profileError('too_large',413)}
+        raw+=dec.decode(value,{stream:true});
+      }
+      b=JSON.parse(raw+dec.decode());
+    }catch{return profileError('bad_input')}
+  }
+  const self=u.id,uid=read?qs.get('peer'):b?.peer,now=Date.now();
+  if((read?Number(qs.get('owner')):b?.owner)!==self)return profileError('account_changed',409);
+  if((!read||uid!==null)&&!isUid(uid))return profileError('bad_target');
+  await directoryEntry(db,self);
+  await ensureChat(db);
+  if(read&&qs.has('avatars')){
+    const ids=qs.get('avatars').split(',');
+    if(ids.length>8||!ids.every(isUid))return profileError('bad_input');
+    const data=await db.prepare('SELECT h.uid AS id,p.avatar AS ava,p.revision AS revision'+chatDirectory+chatWhere+
+      ' AND h.uid IN (SELECT value FROM json_each(?2))').bind(self,JSON.stringify(ids)).all();
+    return profileResult({avatars:data.results});
+  }
+  // Restrict both the conversation list and each message operation to accepted friends.
+  let lo,hi,other;
+  if(uid){
+    const peer=await db.prepare('SELECT h.user_id AS id'+chatDirectory+chatWhere+' AND h.uid=?2').bind(self,uid).first();
+    if(!peer)return profileError('not_friends',403);
+    other=peer.id;lo=Math.min(self,other);hi=Math.max(self,other);
+  }
+  if(read){
+    const before=Number(qs.get('before')||0);
+    if(!chatNumber(before)||before&&!uid)return profileError('bad_input');
+    const ops=[];
+    if(!before)ops.push(db.prepare(`SELECT h.uid AS id,h.handle,
+       COALESCE(p.name,'WebHead') AS name,COALESCE(p.revision,0) AS revision,
+       CASE WHEN length(p.avatar)>2 THEN 'custom' ELSE COALESCE(p.avatar,'a1') END AS ava,
+       m.id AS mid,m.sender=?1 AS mine,substr(m.body,1,160) AS preview,
+       m.title_key AS k,m.episode AS ep,m.sent_at AS at,
+       (SELECT count(*) FROM wl_messages n WHERE n.lo=f.lo AND n.hi=f.hi AND n.sender=h.user_id AND n.id>coalesce(v.seen,0)) AS unread,
+       coalesce(r.active,0)>?2 AS online,coalesce(r.typing,0)>?3 AS typing,coalesce(r.seen,0) AS readTo
+       ${chatDirectory}
+       LEFT JOIN wl_messages m ON m.id=(SELECT id FROM wl_messages a WHERE a.lo=f.lo AND a.hi=f.hi ORDER BY id DESC LIMIT 1)
+       LEFT JOIN wl_chat_views v ON v.viewer=?1 AND v.peer=h.user_id
+       LEFT JOIN wl_chat_views r ON r.viewer=h.user_id AND r.peer=?1
+       ${chatWhere} ORDER BY m.id DESC,h.handle`).bind(self,now-48000,now));
+    if(uid)ops.push(db.prepare(`SELECT id,sender=?3 AS mine,body AS text,title_key AS k,episode AS ep,sent_at AS at,
+      CASE WHEN ?3=lo THEN heart_lo ELSE heart_hi END AS liked,
+      CASE WHEN ?3=lo THEN heart_hi ELSE heart_lo END AS likedByPeer
+      FROM wl_messages WHERE lo=?1 AND hi=?2 AND ${allowedPair} AND (?4=0 OR id<?4)
+      ORDER BY id DESC LIMIT 51`).bind(lo,hi,self,before));
+    const data=await db.batch(ops);
+    const people=before?undefined:data[0].results;
+    if(people&&uid&&!people.some(p=>p.id===uid))return profileError('not_friends',403);
+    const rows=uid?data[data.length-1].results:[];
+    return profileResult({people,peer:uid,messages:rows.slice(0,50).reverse(),older:rows.length>50});
+  }
+  if(b.action==='send'){
+    if(typeof b.text!=='string'||b.text.length>2000||b.text.includes('\0')||typeof b.nonce!=='string'||!/^[a-f0-9]{32}$/.test(b.nonce))return profileError('bad_input');
+    const text=b.text.trim(),k=b.media?.k??null,ep=b.media?.ep??0;
+    if(b.media!=null&&(typeof k!=='string'||!Object.hasOwn(MOVIE_MINUTES,k)||
+        !chatNumber(ep)||ep>(EPISODES[k]||0)))return profileError('bad_media');
+    if(!text&&!k)return profileError('empty');
+    // A retry after a dropped response reuses the same nonce. Check membership in the write as well.
+    const [write,stored]=await db.batch([
+      db.prepare(`INSERT INTO wl_messages(lo,hi,sender,nonce,body,title_key,episode,sent_at)
+       SELECT ?1,?2,?3,?4,?5,?6,?7,?8 WHERE ${allowedPair}
+       AND (SELECT count(*) FROM wl_messages WHERE sender=?3 AND sent_at>?9)<20
+       ON CONFLICT(sender,nonce) DO NOTHING`).bind(lo,hi,self,b.nonce,text,k,ep||null,now,now-10000),
+      db.prepare(`SELECT id,sent_at AS at,body AS text,title_key AS k,episode AS ep FROM wl_messages
+       WHERE lo=?1 AND hi=?2 AND sender=?3 AND nonce=?4 AND ${allowedPair}`).bind(lo,hi,self,b.nonce),
+      db.prepare(`UPDATE wl_chat_views SET typing=0 WHERE viewer=?3 AND peer=?4 AND ${allowedPair}`).bind(lo,hi,self,other)
+    ]);
+    const row=stored.results[0];
+    if(!row)return profileError('slow_down',429);
+    if(row.text!==text||row.k!==k||(row.ep||0)!==ep)return profileError('duplicate',409);
+    return profileResult({message:{...row,mine:1,liked:0,likedByPeer:0}},write.meta.changes?201:200);
+  }
+  if(b.action==='view'){
+    if(!chatNumber(b.seen)||typeof b.typing!=='boolean')return profileError('bad_input');
+    const r=await db.prepare(`INSERT INTO wl_chat_views(viewer,peer,seen,active,typing)
+      SELECT ?3,?4,?5,?6,?7 WHERE ${allowedPair}
+      AND (?5=0 OR EXISTS(SELECT 1 FROM wl_messages WHERE lo=?1 AND hi=?2 AND id=?5))
+      ON CONFLICT(viewer,peer) DO UPDATE SET seen=max(wl_chat_views.seen,excluded.seen),
+        active=max(wl_chat_views.active,excluded.active),typing=excluded.typing`)
+      .bind(lo,hi,self,other,b.seen,now,b.typing?now+6500:0).run();
+    return r.meta.changes?profileResult({ok:true}):profileError('not_found',404);
+  }
+  if(b.action==='heart'){
+    if(!chatNumber(b.id)||!b.id||typeof b.on!=='boolean')return profileError('bad_input');
+    const field=lo===self?'heart_lo':'heart_hi';
+    const r=await db.prepare(`UPDATE wl_messages SET ${field}=?4 WHERE lo=?1 AND hi=?2 AND id=?3 AND ${allowedPair}`).bind(lo,hi,b.id,Number(b.on)).run();
+    return r.meta.changes?profileResult({ok:true}):profileError('not_found',404);
+  }
+  return profileError('bad_input');
+}
+
 export async function onRequest({ request: req, env }) {
   const url = new URL(req.url);
   const p = url.pathname.replace(/^\/api\//, '').split('/');
@@ -477,6 +629,11 @@ export async function onRequest({ request: req, env }) {
 
     // AUTHENTICATION
     const u = await user(req, env);
+
+    if (p[0] === 'chat' && p.length===1) {
+      if (!u) return profileError('auth',401);
+      return await chatAPI(req,url,env.DB,u);
+    }
 
     if (!u) {
       return J({ error: 'auth' }, 401);
