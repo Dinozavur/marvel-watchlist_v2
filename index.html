@@ -1460,6 +1460,11 @@ body.chatPage:not(.onLobby):not(.pfEditing){overflow:hidden;height:100dvh;min-he
  .chatPage #app{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
  .chatPage #app>nav{position:absolute}
  .chatPage main{padding-block-end:6px}
+ body.kbUp #app>nav,.chatPage.kbUp #app>header,.chatPage.kbUp .demoNotice{display:none}
+ .chatPage.kbUp #app{padding-bottom:0}
+ .chatPage.kbUp #app>main{padding-block:0}
+ .chatPage.kbUp .chWrite{padding-block:4px 7px}
+ .chatPage.kbUp #chatRoot .chCompose textarea{max-height:clamp(40px,calc(var(--chVH,100dvh) * .22),110px)}
 }
 @media (max-width:760px){
  .chatPage main .demoNotice{margin:12px 14px;line-height:1.35}
@@ -1490,6 +1495,21 @@ body.chatPage:not(.onLobby):not(.pfEditing){overflow:hidden;height:100dvh;min-he
 #chatRoot [data-chat=new]{color:var(--ch-light);background:var(--ch-subtle);border-radius:50%}
 .chInbox,.chPanel{min-height:0;display:flex;flex-direction:column;min-width:0}
 .chInbox{background:#141419;border-right:1px solid var(--ch-edge)}
+.chInboxTop h2{flex:1}
+#chatRoot [data-chat=alerts]{margin-right:7px}
+.chPrefs{padding:0 3px 4px;overflow:auto;overscroll-behavior:contain}
+#chatRoot .chPref{display:flex;width:100%;padding:16px 2px;align-items:center;text-align:left;gap:14px;border-bottom:1px solid var(--ch-edge)}
+.chPref span{flex:1}
+.chPref strong{font-weight:600;letter-spacing:-.02em}
+.chPref small,#chPushInfo{display:block;color:#b8b8c5;font-size:.865rem;line-height:1.55}
+.chPref small{margin-top:3px}
+#chPushInfo{padding:15px 3px 2px}
+.chPref i{display:block;flex:none;width:46px;height:27px;border-radius:20px;background:#484852;padding:3px}
+.chPref i:before{content:'';display:block;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0003}
+.chPref[aria-checked=true] i{background:var(--r)}
+.chPref[aria-checked=true] i:before{transform:translateX(19px)}
+.chPref:disabled{opacity:.55}
+@media (prefers-reduced-motion:no-preference){.chPref i,.chPref i:before{transition:background .18s,transform .18s}}
 .chInboxTop{padding:18px 19px 12px;flex:none}
 .chInboxTop>div:first-child,.chFilters,.chSearch,.chLook,.chBar{display:flex;align-items:center}
 .chInboxTop>div:first-child{justify-content:space-between;margin-bottom:16px}
@@ -1678,6 +1698,18 @@ body.chatPage:not(.onLobby):not(.pfEditing){overflow:hidden;height:100dvh;min-he
 }
 @media (hover:none){#chatRoot .chReact[aria-pressed=false]{opacity:.65;background:none}}
 @media (prefers-reduced-motion:reduce){.chatPage main.enter{animation:none}}
+@media (prefers-reduced-motion:no-preference){
+ @keyframes chArrive{from{transform:translateY(12px) scale(.93);opacity:.28}70%{transform:translateY(-1px) scale(1.015)}to{transform:none;opacity:1}}
+ @keyframes chFly{0%{transform:translate(0,0)}42%{transform:translate(12px,-12px) scale(.72);opacity:0}43%{transform:translate(-9px,9px) scale(.76);opacity:0}100%{transform:none;opacity:1}}
+ @keyframes chHeart{40%{transform:scale(1.27)}73%{transform:scale(.94)}}
+ @keyframes chReveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+ .chFresh .chStack{animation:chArrive .28s ease-out;transform-origin:bottom left}
+ .chFresh.chMine .chStack{transform-origin:bottom right}
+ .chSend{overflow:hidden}
+ .chSend.chSent svg{animation:chFly .35s ease-out}
+ #chatRoot .chReact.chPop svg{animation:chHeart .31s ease-out}
+ .chBar,.chCompose,#chAttachment:not([hidden]),#chEmojis:not([hidden]){animation:chReveal .18s ease-out}
+}
 
 @media(min-width:761px) and (max-height:900px){
  .chLine{margin-bottom:10px}
@@ -1710,6 +1742,7 @@ const Chat=(()=>{
   sent:'<path d="m3 13 4 4L17 7m-5 9 2 1 8-9"/>',
   smile:'<circle cx="12" cy="12" r="9.5"/><path d="M8.2 14a4.2 4.2 0 0 0 7.6 0M9 9h.01M15 9h.01"/>',
   plane:'<path d="m21 3-6.2 18-4.5-7.3L3 9.2 21 3Zm0 0L10.3 13.7"/>',
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21a2.5 2.5 0 0 0 4 0"/>',
   backlist:'<path d="M7 6h14M7 12h14M7 18h14M3 6h.1M3 12h.1M3 18h.1"/>',
   searchChat:'<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
   library:'<rect x="3" y="4" width="18" height="16" rx="2.8"/><path d="M7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4"/>',
@@ -1741,7 +1774,7 @@ const Chat=(()=>{
   return {pack,movie,row,title:row?row[0]:movie.t};
  };
  function reset(){
-  stop();account=null;ready=false;problem='';
+  stop();logSize.disconnect();account=null;ready=false;problem='';jumpPeer=null;
   for(const u of people)clearTimeout(u.timer);
   people=[];current=null;topic=null;query='';inThread=onlyNew=false;
  }
@@ -1765,6 +1798,7 @@ const Chat=(()=>{
   get('stark').newCount=2;get('panther').newCount=1;
  }
  function enter(){
+  jumpPeer=null;
   Object.assign(watchIcons,icons);
   if(!demoMode){
    if(account!==S.user){reset();account=S.user}
@@ -1808,7 +1842,7 @@ const Chat=(()=>{
   if(demoMode?!current:account!==S.user)enter();
   return `<div id="chatRoot" class="${inThread?'chConversation':''}">
     <section class="chInbox" aria-label="${tx('Разговори','Chats')}">
-     <div class="chInboxTop"><div><h2>${t('chat')}</h2>${action('new','pencil',tx('Нов разговор','New chat'))}</div>
+     <div class="chInboxTop"><div><h2>${t('chat')}</h2>${demoMode?'':action('alerts','bell',alertLabel())}${action('new','pencil',tx('Нов разговор','New chat'))}</div>
       ${search('chFind',tx('Търси в чатовете','Search chats'))}
       <div class="chFilters"><button data-filter-chat="all" aria-pressed="${!onlyNew}">${tx('Всички','All')}</button><button data-filter-chat="unread" aria-pressed="${onlyNew}">${tx('Непрочетени','Unread')}</button></div>
      </div>
@@ -1854,16 +1888,27 @@ const Chat=(()=>{
    return title+message(m,i,next&&m.mine===next.mine&&next.at-m.at<120000&&day(m.at)===day(next.at));
   }).join('');
  }
+ let followEnd=true;
+ const logSize=new ResizeObserver(entries=>{
+  const log=$('#chLog');
+  if(log&&followEnd&&entries.some(e=>e.target===log)&&log.clientHeight)bottom();
+ });
  function bottom(){
   const log=$('#chLog');
-  if(log)log.scrollTop=log.scrollHeight;
+  if(log){followEnd=true;log.scrollTop=log.scrollHeight}
  }
- function logUpdate(force=false){
+ function logUpdate(force=false,fresh=false){
   const log=$('#chLog');
   if(!log)return;
   const follow=log.scrollHeight-log.scrollTop-log.clientHeight<70;
   log.innerHTML=logMarkup();
+  if(fresh&&!$('#chInside')?.value)log.querySelector('.chLine:last-child')?.classList.add('chFresh');
   if(force||follow)bottom();
+ }
+ function motion(node,name){
+  if(!node||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  node.classList.add(name);
+  setTimeout(()=>node.classList.remove(name),380);
  }
  function status(u){
   return u.timer||u.typing?tx('Пише…','Typing…'):u.online?tx('На линия','Online'):tx('Извън линия','Offline');
@@ -1889,10 +1934,14 @@ const Chat=(()=>{
      ${action('send','plane',tx('Изпрати','Send'),'chSend')}
     </div>
    </div>`;
-  if(!demoMode){
-   $('#chLog').onscroll=()=>{if(current===u)signalView(u,false)};
-   updateIdentity();
-  }
+  const log=$('#chLog');
+  logSize.disconnect();logSize.observe(log);
+  log.onscroll=()=>{
+   if(log!==$('#chLog')||!log.clientHeight)return;
+   followEnd=log.scrollHeight-log.scrollTop-log.clientHeight<32;
+   if(!demoMode&&current===u)signalView(u,false)
+  };
+  if(!demoMode)updateIdentity();
   $('#chText').value=u.draft;
   attachment();fitInput();logUpdate(true);
  }
@@ -1931,6 +1980,108 @@ const Chat=(()=>{
    if(row)row.focus({preventScroll:true});
   }
  }
+
+ // Each phone opts in separately. The permission prompt only runs from the user's tap.
+ let jumpPeer=null;
+ const alertLink=()=>location.hash.match(/^#\/chat\/([a-f0-9]{24})$/)?.[1];
+ function openAlert(id){
+  if(!/^[a-f0-9]{24}$/.test(id)||demoMode)return;
+  if(!S.user){
+   history.replaceState(null,'','#/chat/'+id);
+   if(!sessionLookup)openGate();
+   return;
+  }
+  if(S.tab==='edit'){Profiles.toast(tx('Ново съобщение в Чат','New message in Chat'));return}
+  if(alertLink())history.replaceState(null,'',location.pathname+location.search);
+  closeQuick();
+  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+  enter();jumpPeer=id;
+  if(S.tab==='home'||S.tab==='gate')changeCollection(lastPack||'marvel','chat');
+  else Profiles.navigate('chat');
+ }
+ const alertLabel=()=>tx('Известия','Notifications');
+ async function showAlerts(){
+  if(!live())return;
+  const sheet=$('#chSheet'),owner=account.id;
+  topic={mode:'alerts'};
+  sheet.innerHTML=`<div class="chSheetInner"><div class="chBar"><h3 id="chSheetTitle">${alertLabel()}</h3>${action('close','close',tx('Затвори','Close'))}</div>
+   <div class="chPrefs"><div id="chPushInfo" role="status">${tx('Зареждане…','Loading…')}</div></div></div>`;
+  if(!sheet.open)sheet.showModal();
+  const panel=sheet.querySelector('.chPrefs'),info=panel.firstElementChild;
+  const same=()=>live()&&account.id===owner&&sheet.open&&panel.isConnected;
+  const unsupported=tx('Този браузър не поддържа известия за сайта.','Web notifications are not supported in this browser.');
+  const denied=tx('Известията са блокирани. Разреши ги за Watchlist в настройките на устройството.','Notifications are blocked. Allow notifications for Watchlist in your device settings.');
+  const retry=tx('Неуспешна връзка. Отвори отново настройките за известия.','Connection failed. Reopen notification settings and try again.');
+  const iphone=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.standalone===false;
+  if(iphone&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches){
+   info.textContent=tx('В Safari натисни „Споделяне“ → „Добави към Начален екран“. Отвори Watchlist от иконата и натисни камбанката в Чат. Нужна е iOS 16.4 или по-нова версия.','In Safari tap Share → Add to Home Screen. Open Watchlist from the icon and tap the bell in Chat. Requires iOS 16.4 or later.');
+   return;
+  }
+  if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&window.isSecureContext)){
+   info.textContent=unsupported;return
+  }
+  try{
+   const [reg,config]=await Promise.all([
+    Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(no,8500))]),
+    api('chat/push?owner='+owner,{cache:'no-store'})
+   ]);
+   if(!same())return;
+   const pm=reg.pushManager;
+   if(!pm){info.textContent=unsupported;return}
+   let sub=await pm.getSubscription();
+   const digest=sub&&await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sub.endpoint));
+   const fingerprint=digest&&Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+   if(!same())return;
+   let enabled=!!sub&&config.device===fingerprint&&Notification.permission==='granted';
+   const raw=config.publicKey.replace(/-/g,'+').replace(/_/g,'/');
+   const key=Uint8Array.from(atob(raw),c=>c.charCodeAt(0));
+   const row=(id,label,hint,on)=>`<button type="button" class="chPref" id="${id}" role="switch" aria-checked="${on}"><span><strong>${label}</strong><small>${hint}</small></span><i aria-hidden="true"></i></button>`;
+   panel.insertAdjacentHTML('afterbegin',
+    row('chNotify',tx('Нови съобщения','New messages'),tx('От приятелите ти на това устройство','From your friends on this device'),enabled)+
+    row('chNotifyTyping',tx('Когато някой пише','When a friend starts typing'),tx('Без звук, най-много веднъж на 90 секунди','Silent, at most once every 90 seconds'),enabled&&config.typing));
+   const alerts=$('#chNotify'),typing=$('#chNotifyTyping');
+   const refresh=()=>{
+    alerts.setAttribute('aria-checked',String(enabled));
+    typing.setAttribute('aria-checked',String(enabled&&config.typing));
+    alerts.disabled=Notification.permission==='denied'&&!enabled;
+    typing.disabled=!enabled;
+    info.textContent=Notification.permission==='denied'?denied:
+     tx('Текстът на съобщенията остава скрит. Известията спират при изход от профила.','Message text stays private. Signing out turns off notifications.');
+   };
+   refresh();
+   const change=async event=>{
+    const turnOn=event.currentTarget===alerts?!enabled:true;
+    const wantsTyping=event.currentTarget===typing?!config.typing:false;
+    alerts.disabled=typing.disabled=true;
+    info.textContent=tx('Запазване…','Saving…');
+    try{
+     if(turnOn){
+      if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted'){
+       refresh();info.textContent=Notification.permission==='denied'?denied:tx('Известията остават изключени.','Notifications are still off.');return
+      }
+      if(!same())return;
+      if(sub&&sub.options?.applicationServerKey){
+       const stored=new Uint8Array(sub.options.applicationServerKey);
+       if(stored.length!==key.length||!stored.every((v,i)=>v===key[i])){await sub.unsubscribe();sub=null}
+      }
+      if(!sub)sub=await pm.subscribe({userVisibleOnly:true,applicationServerKey:key});
+      if(!same())return;
+      await api('chat/push',{method:'POST',body:{owner,action:'enable',lang,typing:wantsTyping,subscription:sub.toJSON(),publicKey:config.publicKey}});
+      enabled=true;config.typing=wantsTyping;
+     }else{
+      await api('chat/push',{method:'POST',body:{owner,action:'disable'}});
+      enabled=false;config.typing=false;
+      await sub?.unsubscribe().catch(()=>{});sub=null;
+     }
+     refresh();
+     info.textContent=enabled?tx('Известията са включени. Текстът на съобщенията остава скрит.','Notifications are on. Message text stays private.'):
+      tx('Известията са изключени на това устройство.','Notifications are off on this device.');
+    }catch{refresh();info.textContent=Notification.permission==='denied'?denied:retry}
+   };
+   alerts.onclick=typing.onclick=change;
+  }catch{if(same())info.textContent=retry}
+ }
+
 
  function showSheet(mode,key){
   topic={mode,key};
@@ -1991,7 +2142,7 @@ const Chat=(()=>{
   u.messages.push(m);
   u.draft='';u.attachment=null;$('#chText').value='';
   $('#chEmojis').hidden=true;$('.chLook').hidden=true;$('#chInside').value='';
-  attachment();fitInput();logUpdate(true);
+  attachment();fitInput();logUpdate(true,true);motion($('.chSend'),'chSent');
   if(!tiny.matches)$('#chText').focus({preventScroll:true});
   clearTimeout(u.timer);
   u.timer=setTimeout(()=>{
@@ -2000,7 +2151,7 @@ const Chat=(()=>{
    if(!visible(u)||document.hidden)u.newCount++;
    if(active()&&current===u){
     $('#chStatus').textContent=status(u);$('.chBar .chPic').classList.add('chOnline');
-    logUpdate();
+    logUpdate(false,true);
    }
    listUpdate();
   },1450);
@@ -2035,6 +2186,7 @@ const Chat=(()=>{
    emoji.hidden=true;field.focus({preventScroll:true});fitInput();return
   }
   switch(d.chat){
+   case 'alerts':showAlerts();break;
    case 'close':sheet.close();break;
    case 'inbox':inbox();break;
    case 'new':case 'share':case 'shared':showSheet(d.chat);break;
@@ -2086,15 +2238,31 @@ const Chat=(()=>{
  }
  tiny.addEventListener('change',adjust);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)adjust();else if(!demoMode)stop()});
- // Keep the composer and navigation above the on-screen keyboard on iOS.
+ // The iOS keyboard shrinks the visual viewport while CSS viewport units can stay unchanged.
+ let restHeight=0,restWidth=0;
  function viewport(){
   const v=window.visualViewport;
-  if(!v||v.scale!==1||!active())return;
-  $('#app').style.setProperty('--chVH',Math.round(v.height)+'px');
-  $('#app').style.setProperty('--chY',Math.round(v.offsetTop)+'px');
+  if(v&&Math.abs(v.scale-1)>.02)return;
+  const height=Math.round(v?.height||innerHeight);
+  const full=Math.max(innerHeight,document.documentElement.clientHeight);
+  const editing=document.activeElement?.matches('input,textarea,[contenteditable="true"]');
+  if(restWidth!==innerWidth||!editing){restWidth=innerWidth;restHeight=full}
+  const keyboard=Math.max(full,restHeight)-height>105&&(editing||document.body.classList.contains('kbUp'));
+  const log=$('#chLog');
+  const pinned=log&&log.clientHeight&&log.scrollHeight-log.scrollTop-log.clientHeight<32;
+  document.body.classList.toggle('kbUp',!!keyboard);
+  if(!active())return;
+  const app=$('#app');
+  app.style.setProperty('--chVH',height+'px');
+  app.style.setProperty('--chY',Math.max(0,Math.round(v?.offsetTop||0))+'px');
+  if(pinned&&log.clientHeight)bottom();
  }
  window.visualViewport?.addEventListener('resize',viewport);
  window.visualViewport?.addEventListener('scroll',viewport);
+ window.addEventListener('resize',viewport);
+ window.addEventListener('pageshow',viewport);
+ document.addEventListener('focusin',viewport);
+ document.addEventListener('focusout',()=>requestAnimationFrame(viewport));
  // Real accounts use session-protected conversation endpoints. Only the open
  // Chat tab polls. Responses are scoped to one account and one selection.
  let account=null,cycle=0,task=null,loading=false,problem='',ready=false;
@@ -2207,12 +2375,16 @@ const Chat=(()=>{
    if(ticket!==cycle||!live())return;
    const oldRead=u?.readTo;
    problem='';setRoster(data.people);
+   if(jumpPeer){
+    const target=get(jumpPeer);jumpPeer=null;
+    if(target){choose(target);return}
+   }
    if(u&&here(u)&&u===current){
-    const first=!u.loaded;
+    const first=!u.loaded,tail=last(u)?.id||0;
     if(first)u.more=data.older;
     const changed=merge(u,data.messages);
     u.loaded=true;
-    if(first||changed||oldRead!==u.readTo)logUpdate(first);
+    if(first||changed||oldRead!==u.readTo)logUpdate(first,!first&&last(u)?.id>tail);
     if(!u.sending)fitInput();
     signalView(u,false);
    }
@@ -2278,11 +2450,11 @@ const Chat=(()=>{
    if(get(u.id)!==u)return;
    u.attempt=null;u.lastTyping=0;
    if(signature===JSON.stringify([u.draft.trim(),u.attachment])){u.draft='';u.attachment=null}
-   merge(u,[data.message]);u.preview=last(u);
+   const fresh=merge(u,[data.message]);u.preview=last(u);
    if(!live())return;
    if(u===current&&$('#chText')){
     $('#chText').value=u.draft;$('#chEmojis').hidden=true;$('.chLook').hidden=true;$('#chInside').value='';
-    attachment();logUpdate(true);
+    attachment();logUpdate(true,fresh);motion($('.chSend'),'chSent');
    }
    listUpdate();refreshNow();
   }catch(e){
@@ -2297,6 +2469,7 @@ const Chat=(()=>{
   const u=current;
   if(!m||m.heartPending)return;
   m.liked=!m.liked;button.setAttribute('aria-pressed',String(m.liked));
+  if(m.liked)motion(button,'chPop');
   if(demoMode)return;
   m.heartPending=true;
   try{await act(u,'heart',{id:m.id,on:m.liked});if(here(u))refreshNow()}
@@ -2304,7 +2477,7 @@ const Chat=(()=>{
   finally{m.heartPending=false}
  }
 
- return {reset,enter,view,rendered,stop};
+ return {reset,enter,view,rendered,alertLink,openAlert,stop(){stop();logSize.disconnect();jumpPeer=null}};
 })();
 
 // Some mobile browsers ignore viewport scale limits. Only cancel multi-touch gestures.
@@ -2541,7 +2714,7 @@ function homeScreen(){
  closeQuick();
  pendingPack=null;
  generation++;expandedMovie=null;
- if(Profiles.shareId())history.replaceState(null,'',location.pathname+location.search);
+ if(Chat.alertLink()||Profiles.shareId())history.replaceState(null,'',location.pathname+location.search);
  if(S.user)Profiles.navigate('home');
  else{S.tab='home';render();window.scrollTo(0,0)}
 }
@@ -2810,7 +2983,8 @@ async function boot(){
   const [progress]=await Promise.all([api('progress'),Profiles.load()]);
   if(S!==previous||S.user!==user)return;
   progress.forEach(x=>S.P[x.k]={w:x.w,f:x.f,r:x.r,n:x.n,d:x.d,ep:x.ep||0,picks:x.picks||null});
-  if(Profiles.shareId()){
+  if(Chat.alertLink())Chat.openAlert(Chat.alertLink());
+  else if(Profiles.shareId()){
    const requested=new URLSearchParams(location.hash.split('?')[1]||'').get('series');
    selectPack(requested||'marvel');restoreMovies();
    await Profiles.viewShared();
@@ -2823,7 +2997,7 @@ async function boot(){
  }catch{
   if(S!==previous||demoMode)return;
   resetView();
-  if(Profiles.shareId()||wasGate){
+  if(Chat.alertLink()||Profiles.shareId()||wasGate){
    S.tab='gate';pendingPack=choice;selectPack(choice);render();
    if(wasGate)$('#ae').textContent=tx('Входът не завърши. Опитай пак.','Sign-in did not finish. Please retry.');
   }else render();
@@ -4519,6 +4693,10 @@ if(STANDALONE||location.protocol==='file:'){lang='bg';startDemo()}else{
  sessionLookup=boot().finally(()=>{sessionLookup=null});
 }
 if(!STANDALONE&&'serviceWorker' in navigator && location.protocol==='https:'){
+ navigator.serviceWorker.addEventListener('message',e=>{
+  if(e.data?.type==='watchlist-chat')Chat.openAlert(e.data.peer);
+ });
+ window.addEventListener('hashchange',()=>{if(Chat.alertLink())Chat.openAlert(Chat.alertLink())});
  navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>console.warn('Watchlist service worker unavailable'));
 }
 </script></body></html>

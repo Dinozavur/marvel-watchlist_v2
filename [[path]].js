@@ -415,9 +415,9 @@ const chatReady=new WeakMap();
 async function ensureChat(db){
   let ready=chatReady.get(db);
   if(!ready){
-    ready=db.prepare('SELECT 1 FROM wl_chat_views,wl_messages LIMIT 0').all().catch(e=>{
+    ready=db.prepare('SELECT 1 FROM wl_chat_views,wl_messages,wl_chat_devices LIMIT 0').all().catch(e=>{
       if(!String(e).includes('no such table'))throw e;
-      return db.batch(chatDDL.map(s=>db.prepare(s)));
+      return db.batch([...chatDDL,...deviceDDL].map(s=>db.prepare(s)));
     });
     chatReady.set(db,ready);
     ready.catch(()=>chatReady.delete(db));
@@ -431,7 +431,111 @@ const chatDirectory=` FROM friendships f
  JOIN friend_handles h ON h.user_id=CASE WHEN f.lo=?1 THEN f.hi ELSE f.lo END
  LEFT JOIN profiles p ON p.user_id=h.user_id `;
 const chatWhere=' WHERE (f.lo=?1 OR f.hi=?1) AND f.accepted=1 ';
-async function chatAPI(req,url,db,u){
+// Device subscriptions belong to a login session. Never send message bodies or names to a lock screen.
+const deviceDDL=[
+ 'CREATE TABLE IF NOT EXISTS wl_push_signing (id INTEGER PRIMARY KEY CHECK(id=1), pub TEXT NOT NULL, priv TEXT NOT NULL)',
+ `CREATE TABLE IF NOT EXISTS wl_chat_devices(
+  session_token TEXT PRIMARY KEY REFERENCES sessions(token) ON DELETE CASCADE,
+  endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL,
+  lang TEXT NOT NULL, typing INTEGER NOT NULL DEFAULT 0, last_typing INTEGER NOT NULL DEFAULT 0
+ )`
+];
+async function signingKeys(db){
+ const get=()=>db.prepare('SELECT pub,priv FROM wl_push_signing WHERE id=1').first();
+ let keys;
+ try{keys=await get()}
+ catch(e){
+  if(!String(e).includes('no such table'))throw e;
+  await db.batch(deviceDDL.map(sql=>db.prepare(sql)));
+ }
+ if(keys)return keys;
+ // Generated once inside the Worker. Only the public key is sent to browsers.
+ const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+ const raw=await crypto.subtle.exportKey('raw',pair.publicKey);
+ const pub=btoa(String.fromCharCode(...new Uint8Array(raw))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+ const priv=(await crypto.subtle.exportKey('jwk',pair.privateKey)).d;
+ await db.prepare('INSERT OR IGNORE INTO wl_push_signing(id,pub,priv) VALUES(1,?1,?2)').bind(pub,priv).run();
+ return get();
+}
+function pushDestination(value){
+ if(typeof value!=='string'||value.length>3072)return false;
+ try{
+  const u=new URL(value);
+  if(u.protocol!=='https:'||u.port||u.username||u.password||u.hash||u.pathname.length<2)return false;
+  const h=u.hostname;
+  return h==='web.push.apple.com'||h.endsWith('.push.apple.com')||
+    (h==='fcm.googleapis.com'&&/^\/(fcm\/send|wp)\//.test(u.pathname))||
+    h==='updates.push.services.mozilla.com'||h.endsWith('.notify.windows.com');
+ }catch{return false}
+}
+async function deviceAPI(req,db,u,b){
+ const sid=await sha(req.headers.get('cookie').match(/(?:^|; )s=([a-f0-9]+)/)[1]);
+ const keys=await signingKeys(db);
+ if(req.method==='GET'){
+  const d=await db.prepare('SELECT endpoint,typing FROM wl_chat_devices WHERE session_token=?1').bind(sid).first();
+  return profileResult({publicKey:keys.pub,device:d?await sha(d.endpoint):null,typing:!!d?.typing});
+ }
+ if(b.action==='disable'){
+  await db.prepare('DELETE FROM wl_chat_devices WHERE session_token=?1').bind(sid).run();
+  return profileResult({ok:true});
+ }
+ const sub=b.subscription;
+ if(b.action!=='enable'||b.publicKey!==keys.pub||!pushDestination(sub?.endpoint)||
+   typeof sub.keys?.p256dh!=='string'||!/^[A-Za-z0-9_-]{87}=?$/.test(sub.keys.p256dh)||
+   typeof sub.keys.auth!=='string'||!/^[A-Za-z0-9_-]{22}={0,2}$/.test(sub.keys.auth)||
+   typeof b.typing!=='boolean'||!['bg','en'].includes(b.lang))return profileError('bad_device',400);
+ const rows=await db.batch([
+  db.prepare('DELETE FROM wl_chat_devices WHERE NOT EXISTS (SELECT 1 FROM sessions WHERE token=session_token AND exp>?1)').bind(Date.now()),
+  db.prepare(`INSERT OR REPLACE INTO wl_chat_devices(session_token,endpoint,p256dh,auth,lang,typing)
+    SELECT token,?1,?2,?3,?4,?5 FROM sessions WHERE token=?6 AND user_id=?7 AND exp>?8`)
+   .bind(sub.endpoint,sub.keys.p256dh,sub.keys.auth,b.lang,Number(b.typing),sid,u.id,Date.now())
+ ]);
+ return rows[1].meta.changes?profileResult({ok:true}):profileError('auth',401);
+}
+async function notifyDevices(db,from,to,kind,messageId=0){
+ const now=Date.now(),typing=kind==='typing';
+ // Recheck the relationship and live session before each fan-out. A typing alert
+ // is optional, limited to once per 90 seconds per device, and expires quickly.
+ const {results}=await db.prepare(`SELECT d.*,h.uid FROM wl_chat_devices d
+  JOIN sessions s ON s.token=d.session_token AND s.user_id=?1 AND s.exp>?3
+  JOIN friend_handles h ON h.user_id=?2
+  JOIN friendships f ON f.lo=min(?1,?2) AND f.hi=max(?1,?2) AND f.accepted=1
+  LEFT JOIN wl_chat_views r ON r.viewer=?1 AND r.peer=?2
+  WHERE (?4=0 OR (d.typing=1 AND d.last_typing<?5))
+    AND (?6=0 OR coalesce(r.seen,0)<?6)
+  ORDER BY s.exp DESC LIMIT 8`).bind(to,from,now,Number(typing),now-90000,messageId).all();
+ if(!results.length)return;
+ const key=await signingKeys(db);
+ const vapid={subject:'https://github.com/Dinozavur/marvel-watchlist_v2',publicKey:key.pub,privateKey:key.priv};
+ await Promise.allSettled(results.map(async d=>{
+  if(!pushDestination(d.endpoint))return;
+  if(typing){
+   const mark=await db.prepare('UPDATE wl_chat_devices SET last_typing=?1 WHERE session_token=?2 AND typing=1 AND last_typing<?3')
+    .bind(now,d.session_token,now-90000).run();
+   if(!mark.meta.changes)return;
+  }
+  const sub={endpoint:d.endpoint,keys:{p256dh:d.p256dh,auth:d.auth}};
+  const payload=await WebPush.buildPushPayload({
+   data:{kind,peer:d.uid,lang:d.lang},
+   options:{ttl:typing?8:3600,urgency:typing?'normal':'high',topic:d.uid}
+  },sub,vapid);
+  const response=await fetch(d.endpoint,{...payload,redirect:'error',signal:AbortSignal.timeout(8000)});
+  if(response.status===410||response.status===404){
+   await db.prepare('DELETE FROM wl_chat_devices WHERE session_token=?1 AND endpoint=?2').bind(d.session_token,d.endpoint).run();
+  }else if(!response.ok)console.warn('Watchlist push status',response.status);
+  await response.body?.cancel();
+ }));
+}
+function notifyLater(ctx,db,from,to,kind,messageId){
+ // No hard dependency on push. Old accounts work before anyone has enabled it.
+ const work=notifyDevices(db,from,to,kind,messageId).catch(err=>{
+  if(!String(err).includes('no such table: wl_chat_devices'))console.warn('Watchlist push unavailable');
+ });
+ if(ctx.waitUntil)ctx.waitUntil(work);
+}
+
+
+async function chatAPI(req,url,db,u,ctx){
   const read=req.method==='GET',qs=url.searchParams;
   if(!read&&req.method!=='POST')return profileError('method',405);
   if(req.headers.get('origin')&&req.headers.get('origin')!==url.origin)return profileError('origin',403);
@@ -455,6 +559,7 @@ async function chatAPI(req,url,db,u){
   }
   const self=u.id,uid=read?qs.get('peer'):b?.peer,now=Date.now();
   if((read?Number(qs.get('owner')):b?.owner)!==self)return profileError('account_changed',409);
+  if(url.pathname==='/api/chat/push')return deviceAPI(req,db,u,b);
   if((!read||uid!==null)&&!isUid(uid))return profileError('bad_target');
   await directoryEntry(db,self);
   await ensureChat(db);
@@ -518,6 +623,7 @@ async function chatAPI(req,url,db,u){
     const row=stored.results[0];
     if(!row)return profileError('slow_down',429);
     if(row.text!==text||row.k!==k||(row.ep||0)!==ep)return profileError('duplicate',409);
+    if(write.meta.changes)notifyLater(ctx,db,self,other,'message',row.id);
     return profileResult({message:{...row,mine:1,liked:0,likedByPeer:0}},write.meta.changes?201:200);
   }
   if(b.action==='view'){
@@ -528,6 +634,7 @@ async function chatAPI(req,url,db,u){
       ON CONFLICT(viewer,peer) DO UPDATE SET seen=max(wl_chat_views.seen,excluded.seen),
         active=max(wl_chat_views.active,excluded.active),typing=excluded.typing`)
       .bind(lo,hi,self,other,b.seen,now,b.typing?now+6500:0).run();
+    if(b.typing&&r.meta.changes)notifyLater(ctx,db,self,other,'typing');
     return r.meta.changes?profileResult({ok:true}):profileError('not_found',404);
   }
   if(b.action==='heart'){
@@ -539,7 +646,8 @@ async function chatAPI(req,url,db,u){
   return profileError('bad_input');
 }
 
-export async function onRequest({ request: req, env }) {
+export async function onRequest(ctx) {
+  const {request:req,env}=ctx;
   const url = new URL(req.url);
   const p = url.pathname.replace(/^\/api\//, '').split('/');
   const M = req.method;
@@ -630,9 +738,9 @@ export async function onRequest({ request: req, env }) {
     // AUTHENTICATION
     const u = await user(req, env);
 
-    if (p[0] === 'chat' && p.length===1) {
+    if (p[0] === 'chat' && (p.length===1 || url.pathname==='/api/chat/push')) {
       if (!u) return profileError('auth',401);
-      return await chatAPI(req,url,env.DB,u);
+      return await chatAPI(req,url,env.DB,u,ctx);
     }
 
     if (!u) {
@@ -918,3 +1026,364 @@ export async function onRequest({ request: req, env }) {
     return J({ error: 'server' }, 500);
   }
 }
+
+/* Web Push for the single-file Pages build. @block65/webcrypto-web-push 2.0.0 + uint8array-extras 1.6.0.
+   esbuild handler.js --bundle --platform=browser --target=es2022 --format=iife --global-name=WebPush
+   handler.js exports buildPushPayload from @block65/webcrypto-web-push.
+
+Copyright 2024 Block65 Pte Ltd
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+MIT License
+
+Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+var WebPush = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // handler.js
+  var handler_exports = {};
+  __export(handler_exports, {
+    buildPushPayload: () => buildPushPayload
+  });
+
+  // node_modules/uint8array-extras/index.js
+  var objectToString = Object.prototype.toString;
+  var uint8ArrayStringified = "[object Uint8Array]";
+  var arrayBufferStringified = "[object ArrayBuffer]";
+  function isType(value, typeConstructor, typeStringified) {
+    if (!value) {
+      return false;
+    }
+    if (value.constructor === typeConstructor) {
+      return true;
+    }
+    return objectToString.call(value) === typeStringified;
+  }
+  function isUint8Array(value) {
+    return isType(value, Uint8Array, uint8ArrayStringified);
+  }
+  function isArrayBuffer(value) {
+    return isType(value, ArrayBuffer, arrayBufferStringified);
+  }
+  function isUint8ArrayOrArrayBuffer(value) {
+    return isUint8Array(value) || isArrayBuffer(value);
+  }
+  function toUint8ArrayIfArrayBuffer(value) {
+    return isArrayBuffer(value) ? new Uint8Array(value) : value;
+  }
+  function assertUint8ArrayOrArrayBuffer(value) {
+    if (!isUint8ArrayOrArrayBuffer(value)) {
+      throw new TypeError(`Expected \`Uint8Array\` or \`ArrayBuffer\`, got \`${typeof value}\``);
+    }
+  }
+  function toUint8Array(value) {
+    if (value instanceof ArrayBuffer) {
+      return new Uint8Array(value);
+    }
+    if (ArrayBuffer.isView(value)) {
+      return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+    }
+    throw new TypeError(`Unsupported value, got \`${typeof value}\`.`);
+  }
+  function concatUint8Arrays(arrays, totalLength) {
+    if (arrays.length === 0) {
+      return new Uint8Array(0);
+    }
+    totalLength ??= arrays.reduce((accumulator, currentValue) => accumulator + currentValue.byteLength, 0);
+    const returnValue = new Uint8Array(totalLength);
+    let offset = 0;
+    for (let array of arrays) {
+      assertUint8ArrayOrArrayBuffer(array);
+      array = toUint8ArrayIfArrayBuffer(array);
+      returnValue.set(array, offset);
+      offset += array.length;
+    }
+    return returnValue;
+  }
+  var cachedDecoders = {
+    utf8: new globalThis.TextDecoder("utf8")
+  };
+  function assertString(value) {
+    if (typeof value !== "string") {
+      throw new TypeError(`Expected \`string\`, got \`${typeof value}\``);
+    }
+  }
+  var cachedEncoder = new globalThis.TextEncoder();
+  function stringToUint8Array(string) {
+    assertString(string);
+    return cachedEncoder.encode(string);
+  }
+  function base64ToBase64Url(base64) {
+    return base64.replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+  }
+  function base64UrlToBase64(base64url) {
+    const base64 = base64url.replaceAll("-", "+").replaceAll("_", "/");
+    const padding = (4 - base64.length % 4) % 4;
+    return base64 + "=".repeat(padding);
+  }
+  var MAX_BLOCK_SIZE = 65535;
+  function uint8ArrayToBase64(array, { urlSafe = false } = {}) {
+    assertUint8ArrayOrArrayBuffer(array);
+    array = toUint8ArrayIfArrayBuffer(array);
+    let base64 = "";
+    for (let index = 0; index < array.length; index += MAX_BLOCK_SIZE) {
+      const chunk = array.subarray(index, index + MAX_BLOCK_SIZE);
+      base64 += globalThis.btoa(String.fromCodePoint.apply(void 0, chunk));
+    }
+    return urlSafe ? base64ToBase64Url(base64) : base64;
+  }
+  function base64ToUint8Array(base64String) {
+    assertString(base64String);
+    return Uint8Array.from(globalThis.atob(base64UrlToBase64(base64String)), (x) => x.codePointAt(0));
+  }
+  var byteToHexLookupTable = Array.from({ length: 256 }, (_, index) => index.toString(16).padStart(2, "0"));
+
+  // node_modules/@block65/webcrypto-web-push/dist/lib/utils.js
+  function encodeRecordSize(size) {
+    const bytes = new Uint8Array(4);
+    new DataView(bytes.buffer).setUint32(0, size);
+    return bytes;
+  }
+  function invariant(condition, message) {
+    if (!condition) {
+      throw new Error(message);
+    }
+  }
+
+  // node_modules/@block65/webcrypto-web-push/dist/lib/client-keys.js
+  async function deriveClientKeys(sub) {
+    const bytes = base64ToUint8Array(sub.keys.p256dh);
+    const authSecretBytes = base64ToUint8Array(sub.keys.auth);
+    invariant(bytes.byteLength === 65 && bytes[0] === 4, "Subscription p256dh is not an uncompressed P-256 point");
+    invariant(authSecretBytes.byteLength === 16, "Subscription auth secret is not 16 bytes");
+    return {
+      publicKeyBytes: bytes,
+      publicKey: await crypto.subtle.importKey("raw", bytes, {
+        name: "ECDH",
+        namedCurve: "P-256"
+      }, false, []),
+      authSecretBytes
+    };
+  }
+
+  // node_modules/@block65/webcrypto-web-push/dist/lib/hkdf.js
+  function createHMAC(data) {
+    const keyPromise = crypto.subtle.importKey("raw", data, {
+      name: "HMAC",
+      hash: "SHA-256"
+    }, false, ["sign"]);
+    return {
+      hash: async (input) => {
+        const k = await keyPromise;
+        return crypto.subtle.sign("HMAC", k, input);
+      }
+    };
+  }
+  async function hkdf(salt, ikm) {
+    const prkhPromise = createHMAC(salt).hash(ikm).then((prk) => createHMAC(prk));
+    return {
+      extract: async (info, len) => {
+        const prkh = await prkhPromise;
+        const blocks = await Array.from({ length: Math.ceil(len / 32) }, (_, i) => i).reduce(async (acc, i) => {
+          const previous = await acc;
+          const hash = await prkh.hash(new Uint8Array([...previous.at(-1) ?? [], ...info, i + 1]));
+          return [...previous, new Uint8Array(hash)];
+        }, Promise.resolve([]));
+        return concatUint8Arrays(blocks).slice(0, len);
+      }
+    };
+  }
+
+  // node_modules/@block65/webcrypto-web-push/dist/lib/info.js
+  function createKeyInfo(clientPublic, serverPublic) {
+    return new Uint8Array([
+      ...stringToUint8Array("WebPush: info\0"),
+      ...clientPublic,
+      ...serverPublic
+    ]);
+  }
+  function createInfo(type) {
+    return stringToUint8Array(`Content-Encoding: ${type}\0`);
+  }
+
+  // node_modules/@block65/webcrypto-web-push/dist/lib/local-keys.js
+  async function generateLocalKeys() {
+    const keyPair = await crypto.subtle.generateKey({
+      name: "ECDH",
+      namedCurve: "P-256"
+    }, false, ["deriveBits"]);
+    return {
+      privateKey: keyPair.privateKey,
+      publicKeyBytes: new Uint8Array(await crypto.subtle.exportKey("raw", keyPair.publicKey))
+    };
+  }
+
+  // node_modules/@block65/webcrypto-web-push/dist/lib/salt.js
+  async function getSalt() {
+    return crypto.getRandomValues(new Uint8Array(16));
+  }
+
+  // node_modules/@block65/webcrypto-web-push/dist/lib/encrypt.js
+  var recordSize = 4096;
+  var headerSize = 21 + 65;
+  var maxPlaintextSize = recordSize - headerSize - 17;
+  async function encryptNotification(subscription, plaintext, options = {}) {
+    invariant(plaintext.byteLength <= maxPlaintextSize, `Payload is ${plaintext.byteLength} bytes, the maximum is ${maxPlaintextSize}`);
+    const clientKeys = await deriveClientKeys(subscription);
+    const salt = await getSalt();
+    const localKeys = await generateLocalKeys();
+    const sharedSecret = await crypto.subtle.deriveBits({
+      name: "ECDH",
+      public: clientKeys.publicKey
+    }, localKeys.privateKey, 256);
+    const keyInfo = createKeyInfo(clientKeys.publicKeyBytes, localKeys.publicKeyBytes);
+    const cekInfo = createInfo("aes128gcm");
+    const nonceInfo = createInfo("nonce");
+    const ikmHkdf = await hkdf(clientKeys.authSecretBytes, sharedSecret);
+    const ikm = await ikmHkdf.extract(keyInfo, 32);
+    const messageHkdf = await hkdf(salt, ikm);
+    const cekBytes = await messageHkdf.extract(cekInfo, 16);
+    const nonceBytes = await messageHkdf.extract(nonceInfo, 12);
+    const cekCryptoKey = await crypto.subtle.importKey("raw", cekBytes, {
+      name: "AES-GCM",
+      length: 128
+    }, false, ["encrypt"]);
+    const padTo = options.pad ?? true ? maxPlaintextSize : plaintext.byteLength;
+    const padded = new Uint8Array(padTo + 1);
+    padded.set(plaintext);
+    padded[plaintext.byteLength] = 2;
+    const encrypted = await crypto.subtle.encrypt({
+      name: "AES-GCM",
+      iv: nonceBytes
+    }, cekCryptoKey, padded);
+    return new Uint8Array([
+      ...salt,
+      ...encodeRecordSize(recordSize),
+      localKeys.publicKeyBytes.byteLength,
+      ...localKeys.publicKeyBytes,
+      ...new Uint8Array(encrypted)
+    ]);
+  }
+
+  // node_modules/@block65/webcrypto-web-push/dist/lib/base64.js
+  function encodeBase64Url(value) {
+    return uint8ArrayToBase64(toUint8Array(value), { urlSafe: true });
+  }
+  function objectToBase64Url(obj) {
+    return encodeBase64Url(stringToUint8Array(JSON.stringify(obj)));
+  }
+
+  // node_modules/@block65/webcrypto-web-push/dist/lib/jwt.js
+  async function sign(payload, key) {
+    const headerStr = objectToBase64Url({
+      typ: "JWT",
+      alg: "ES256"
+    });
+    const payloadStr = objectToBase64Url({
+      iat: Math.floor(Date.now() / 1e3),
+      ...payload
+    });
+    const dataStr = `${headerStr}.${payloadStr}`;
+    const signature = await crypto.subtle.sign({
+      name: "ECDSA",
+      hash: "SHA-256"
+    }, key, stringToUint8Array(dataStr));
+    return `${dataStr}.${encodeBase64Url(signature)}`;
+  }
+
+  // node_modules/@block65/webcrypto-web-push/dist/lib/vapid.js
+  async function vapidHeaders(subscription, vapid) {
+    invariant(vapid.subject, "Vapid subject is empty");
+    invariant(vapid.privateKey, "Vapid private key is empty");
+    invariant(vapid.publicKey, "Vapid public key is empty");
+    const endpoint = new URL(subscription.endpoint);
+    invariant(endpoint.protocol === "https:", `Subscription endpoint is not https: ${endpoint.protocol}`);
+    const vapidPublicKeyBytes = base64ToUint8Array(vapid.publicKey);
+    const publicKey = await crypto.subtle.importKey("jwk", {
+      kty: "EC",
+      crv: "P-256",
+      x: encodeBase64Url(vapidPublicKeyBytes.slice(1, 33)),
+      y: encodeBase64Url(vapidPublicKeyBytes.slice(33, 65)),
+      d: vapid.privateKey
+    }, {
+      name: "ECDSA",
+      namedCurve: "P-256"
+    }, false, ["sign"]);
+    const jwt = await sign({
+      aud: endpoint.origin,
+      exp: Math.floor(Date.now() / 1e3) + 12 * 60 * 60,
+      sub: vapid.subject
+    }, publicKey);
+    return {
+      headers: {
+        authorization: `vapid t=${jwt}, k=${vapid.publicKey}`
+      }
+    };
+  }
+
+  // node_modules/@block65/webcrypto-web-push/dist/lib/payload.js
+  async function buildPushPayload(message, subscription, vapid) {
+    const { headers } = await vapidHeaders(subscription, vapid);
+    const body = await encryptNotification(subscription, stringToUint8Array(
+      // if its a primitive, convert to string, otherwise stringify
+      typeof message.data === "string" || typeof message.data === "number" ? message.data.toString() : JSON.stringify(message.data)
+    ));
+    return {
+      headers: {
+        ...headers,
+        ttl: (message.options?.ttl || 60).toString(),
+        ...message.options?.urgency && {
+          urgency: message.options.urgency
+        },
+        ...message.options?.topic && {
+          topic: message.options.topic
+        },
+        "content-encoding": "aes128gcm",
+        "content-length": body.byteLength.toString(),
+        "content-type": "application/octet-stream"
+      },
+      method: "post",
+      body
+    };
+  }
+  return __toCommonJS(handler_exports);
+})();
