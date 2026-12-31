@@ -14,7 +14,8 @@ self.addEventListener('push',event=>{
  try{data=event.data?.json()||{}}catch{}
  const peer=/^[a-f0-9]{24}$/.test(data.peer)?data.peer:'';
  const typing=data.kind==='typing',bg=data.lang!=='en';
- const body=typing?(bg?'Приятел ти пише…':'A friend is typing…'):
+ const body=data.kind==='test'?(bg?'Пробното известие пристигна.':'Your test notification arrived.'):
+            typing?(bg?'Приятел ти пише…':'A friend is typing…'):
                    (bg?'Имаш ново съобщение.':'You have a new message.');
  event.waitUntil(self.registration.showNotification('Watchlist · '+(bg?'Чат':'Chat'),{
   body,lang:bg?'bg':'en',icon:'/watch-192.png',tag:'watchlist-chat-'+peer,
@@ -25,14 +26,14 @@ self.addEventListener('notificationclick',event=>{
  event.notification.close();
  const id=event.notification.data?.peer;
  const peer=/^[a-f0-9]{24}$/.test(id)?id:'';
- const href=new URL('/#/chat/'+peer,self.location.origin).href;
+ const href=new URL(peer?'/#/chat/'+peer:'/',self.location.origin).href;
  event.waitUntil((async()=>{
   const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
   const page=windows.find(c=>new URL(c.url).origin===self.location.origin&&new URL(c.url).pathname==='/');
   if(page){
    try{
     await page.focus();
-    page.postMessage({type:'watchlist-chat',peer});
+    if(peer)page.postMessage({type:'watchlist-chat',peer});
     return;
    }catch{}
   }
