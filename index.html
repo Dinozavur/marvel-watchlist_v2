@@ -1809,6 +1809,12 @@ body.chatPage:not(.onLobby):not(.pfEditing){overflow:hidden;height:100dvh;min-he
  #epAbout :is(input,select,textarea){max-width:100%}
  #epNotes{resize:vertical;touch-action:pan-y;overscroll-behavior-x:none}
  .epInfoLinks a{background:#24232a;border:1px solid #ffffff1a;color:white}
+ .epInfoLinks>*{flex:1 1 auto}
+ .epInfoLinks a.hpTrailer{background:var(--r);border-color:transparent;color:var(--brand-ink)}
+ .epInfoLinks .hpTrailer:before{display:block}
+ @container (max-width:430px){
+  .epInfoLinks .watchBtn{flex-basis:100%}
+ }
  .epDesc label.hpViewed{display:flex;align-items:center;font-size:15px;gap:9px}
  .hpViewed input{width:20px;height:20px;accent-color:var(--spark);flex:none}
  .hpGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;grid-auto-rows:max-content;align-content:start}
@@ -4947,7 +4953,11 @@ function hpSeries(m){
    <h3>${tx('Хари Потър и Философският камък','Harry Potter and the Philosopher’s Stone')}</h3>
    <p>${esc(d.overview)}</p>
    <div>${hpBadge()}</div>
-   <div class="epInfoLinks spotActions">${i?play(i,tx('Гледай еп. ','Watch ep. ')+i):''}<a target="_blank" rel="noopener noreferrer" href="${hpGuide}">TVmaze ${watchIcon('arrow',15)}</a></div>
+   <div class="epInfoLinks spotActions">
+    ${i?play(i,tx('Гледай еп. ','Watch ep. ')+i):''}
+    <a class="hpTrailer" href="https://www.youtube.com/watch?v=${tx('9bzLSXczU48','5wUzpKCAD6k')}" target="_blank" rel="noopener noreferrer">${t('trailer')}</a>
+    <a target="_blank" rel="noopener noreferrer" href="${hpGuide}">TVmaze ${watchIcon('arrow',15)}</a>
+   </div>
    ${fields(pr(k),0)}
    <div class="rCredit">${tx('Заглавия и дати на епизодите от','Episode titles and air dates from')} <a href="${hpGuide}" target="_blank" rel="noopener noreferrer">TVmaze</a> · <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></div></div>`;
   $('#epSave').onclick=()=>{save(k,readFields());tab(false)};
