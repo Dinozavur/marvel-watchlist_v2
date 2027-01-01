@@ -148,10 +148,23 @@ const peopleFields=`h.uid AS id,h.handle,COALESCE(p.name,'WebHead') AS name,COAL
        WHEN r.sender IS NOT NULL THEN 'in' ELSE '' END AS relation`;
 
 // Category membership follows the catalog, not the historical movie key prefix.
-const PACKS = {"marvel":{"phases":["p1","p2","p3","p4","p5","p6"],"forKey":{"p1-0":"p1","p1-1":"p1","p1-2":"p1","p1-3":"p1","p1-4":"p1","p1-5":"p1","p2-6":"p2","p2-7":"p2","p2-8":"p2","p2-9":"p2","p2-10":"p2","p2-11":"p2","p3-12":"p3","p3-13":"p3","p3-14":"p3","p3-15":"p3","p3-16":"p3","p3-17":"p3","p3-18":"p3","p3-19":"p3","p3-20":"p3","p3-21":"p3","p3-22":"p3","p4-23":"p4","p4-24":"p4","p4-25":"p4","p4-26":"p4","p4-27":"p4","p4-28":"p4","p4-29":"p4","p5-30":"p5","p5-31":"p5","p5-32":"p5","p5-33":"p5","p5-34":"p5","p5-35":"p5","p5-36":"p6","up-38":"p6","up-37":"p6"},"minutes":{"p1-0":126,"p1-1":114,"p1-2":124,"p1-3":115,"p1-4":124,"p1-5":143,"p2-6":130,"p2-7":112,"p2-8":136,"p2-9":121,"p2-10":141,"p2-11":117,"p3-12":147,"p3-13":115,"p3-14":137,"p3-15":133,"p3-16":131,"p3-17":135,"p3-18":149,"p3-19":119,"p3-20":124,"p3-21":181,"p3-22":129,"p4-23":134,"p4-24":132,"p4-25":156,"p4-26":148,"p4-27":126,"p4-28":119,"p4-29":162,"p5-30":125,"p5-31":150,"p5-32":105,"p5-33":128,"p5-34":119,"p5-35":127,"p5-36":115,"up-38":145,"up-37":152,"up-39":0,"up-79":0,"up-80":0,"up-81":0,"sp-40":55,"sp-41":45,"ot-62":121,"ot-63":127,"ot-64":139,"ot-65":136,"ot-66":141,"sony-42":112,"sony-43":97,"sony-44":105,"sony-45":117,"sony-46":127,"sony-47":109,"xmen-48":104,"xmen-49":133,"xmen-50":104,"xmen-51":107,"xmen-52":132,"xmen-53":126,"xmen-54":132,"xmen-70":108,"xmen-55":144,"xmen-56":137,"xmen-71":120,"xmen-57":114,"xmen-58":94,"ot-59":121,"ot-60":117,"ot-72":103,"ot-74":138,"ot-75":124,"ot-61":113,"ot-73":97,"ot-67":125,"ot-77":114,"ot-68":92,"ot-76":102,"ot-78":96,"ot-69":100}},"power-rangers":{"phases":["zordon","post","disney","neo","hasbro"],"forKey":{"pr-mm1":"zordon","pr-mm2":"zordon","pr-9070":"zordon","pr-mm3":"zordon","pr-alien":"zordon","pr-zeo":"zordon","pr-6499":"zordon","pr-turbo":"zordon","pr-space":"zordon","pr-galaxy":"post","pr-lightspeed":"post","pr-time":"post","pr-wild":"post","pr-ninja-storm":"disney","pr-thunder":"disney","pr-spd":"disney","pr-mystic":"disney","pr-overdrive":"disney","pr-jungle":"disney","pr-rpm":"disney","pr-samurai":"neo","pr-clash":"neo","pr-super-samurai":"neo","pr-megaforce":"neo","pr-super-mega":"neo","pr-charge":"neo","pr-super-charge":"neo","pr-305470":"neo","pr-steel":"neo","pr-super-steel":"neo","pr-beast1":"hasbro","pr-beast2":"hasbro","pr-dino1":"hasbro","pr-dino2":"hasbro","pr-once":"hasbro","pr-cosmic":"hasbro"},"minutes":{"pr-mm1":1320,"pr-mm2":1144,"pr-9070":95,"pr-mm3":726,"pr-alien":220,"pr-zeo":1100,"pr-6499":99,"pr-turbo":990,"pr-space":946,"pr-galaxy":990,"pr-lightspeed":880,"pr-time":880,"pr-wild":880,"pr-ninja-storm":836,"pr-thunder":836,"pr-spd":836,"pr-mystic":704,"pr-overdrive":704,"pr-jungle":704,"pr-rpm":704,"pr-samurai":484,"pr-clash":45,"pr-super-samurai":484,"pr-megaforce":484,"pr-super-mega":440,"pr-charge":484,"pr-super-charge":484,"pr-305470":124,"pr-steel":484,"pr-super-steel":484,"pr-beast1":484,"pr-beast2":484,"pr-dino1":484,"pr-dino2":484,"pr-once":56,"pr-cosmic":220}}};
-const FIXED_IDS = {"xmen-70":293660,"xmen-71":383498,"ot-72":9480,"ot-73":9947,"ot-74":1927,"ot-75":7220,"ot-76":13056,"ot-77":1250,"ot-78":71676,"up-39":1003598,"up-79":1293690,"up-80":1738010,"up-81":1386618,"pr-9070":9070,"pr-6499":6499,"pr-305470":305470};
+const PACKS = {"marvel":{"phases":["p1","p2","p3","p4","p5","p6"],"forKey":{"p1-0":"p1","p1-1":"p1","p1-2":"p1","p1-3":"p1","p1-4":"p1","p1-5":"p1","p2-6":"p2","p2-7":"p2","p2-8":"p2","p2-9":"p2","p2-10":"p2","p2-11":"p2","p3-12":"p3","p3-13":"p3","p3-14":"p3","p3-15":"p3","p3-16":"p3","p3-17":"p3","p3-18":"p3","p3-19":"p3","p3-20":"p3","p3-21":"p3","p3-22":"p3","p4-23":"p4","p4-24":"p4","p4-25":"p4","p4-26":"p4","p4-27":"p4","p4-28":"p4","p4-29":"p4","p5-30":"p5","p5-31":"p5","p5-32":"p5","p5-33":"p5","p5-34":"p5","p5-35":"p5","p5-36":"p6","up-38":"p6","up-37":"p6"},"minutes":{"p1-0":126,"p1-1":114,"p1-2":124,"p1-3":115,"p1-4":124,"p1-5":143,"p2-6":130,"p2-7":112,"p2-8":136,"p2-9":121,"p2-10":141,"p2-11":117,"p3-12":147,"p3-13":115,"p3-14":137,"p3-15":133,"p3-16":131,"p3-17":135,"p3-18":149,"p3-19":119,"p3-20":124,"p3-21":181,"p3-22":129,"p4-23":134,"p4-24":132,"p4-25":156,"p4-26":148,"p4-27":126,"p4-28":119,"p4-29":162,"p5-30":125,"p5-31":150,"p5-32":105,"p5-33":128,"p5-34":119,"p5-35":127,"p5-36":115,"up-38":145,"up-37":152,"up-39":0,"up-79":0,"up-80":0,"up-81":0,"sp-40":55,"sp-41":45,"ot-62":121,"ot-63":127,"ot-64":139,"ot-65":136,"ot-66":141,"sony-42":112,"sony-43":97,"sony-44":105,"sony-45":117,"sony-46":127,"sony-47":109,"xmen-48":104,"xmen-49":133,"xmen-50":104,"xmen-51":107,"xmen-52":132,"xmen-53":126,"xmen-54":132,"xmen-70":108,"xmen-55":144,"xmen-56":137,"xmen-71":120,"xmen-57":114,"xmen-58":94,"ot-59":121,"ot-60":117,"ot-72":103,"ot-74":138,"ot-75":124,"ot-61":113,"ot-73":97,"ot-67":125,"ot-77":114,"ot-68":92,"ot-76":102,"ot-78":96,"ot-69":100}},"power-rangers":{"phases":["zordon","post","disney","neo","hasbro"],"forKey":{"pr-mm1":"zordon","pr-mm2":"zordon","pr-9070":"zordon","pr-mm3":"zordon","pr-alien":"zordon","pr-zeo":"zordon","pr-6499":"zordon","pr-turbo":"zordon","pr-space":"zordon","pr-galaxy":"post","pr-lightspeed":"post","pr-time":"post","pr-wild":"post","pr-ninja-storm":"disney","pr-thunder":"disney","pr-spd":"disney","pr-mystic":"disney","pr-overdrive":"disney","pr-jungle":"disney","pr-rpm":"disney","pr-samurai":"neo","pr-clash":"neo","pr-super-samurai":"neo","pr-megaforce":"neo","pr-super-mega":"neo","pr-charge":"neo","pr-super-charge":"neo","pr-305470":"neo","pr-steel":"neo","pr-super-steel":"neo","pr-beast1":"hasbro","pr-beast2":"hasbro","pr-dino1":"hasbro","pr-dino2":"hasbro","pr-once":"hasbro","pr-cosmic":"hasbro"},"minutes":{"pr-mm1":1320,"pr-mm2":1144,"pr-9070":95,"pr-mm3":726,"pr-alien":220,"pr-zeo":1100,"pr-6499":99,"pr-turbo":990,"pr-space":946,"pr-galaxy":990,"pr-lightspeed":880,"pr-time":880,"pr-wild":880,"pr-ninja-storm":836,"pr-thunder":836,"pr-spd":836,"pr-mystic":704,"pr-overdrive":704,"pr-jungle":704,"pr-rpm":704,"pr-samurai":484,"pr-clash":45,"pr-super-samurai":484,"pr-megaforce":484,"pr-super-mega":440,"pr-charge":484,"pr-super-charge":484,"pr-305470":124,"pr-steel":484,"pr-super-steel":484,"pr-beast1":484,"pr-beast2":484,"pr-dino1":484,"pr-dino2":484,"pr-once":56,"pr-cosmic":220}},"harry-potter":{"phases":["hp1","hp2","hptv"],"forKey":{"hp-671":"hp1","hp-672":"hp1","hp-673":"hp1","hp-674":"hp1","hp-675":"hp2","hp-767":"hp2","hp-12444":"hp2","hp-12445":"hp2","hp-hbo":"hptv"},"minutes":{"hp-671":152,"hp-672":161,"hp-673":142,"hp-674":157,"hp-675":138,"hp-767":153,"hp-12444":146,"hp-12445":130,"hp-hbo":125}}};
+const FIXED_IDS = {"xmen-70":293660,"xmen-71":383498,"ot-72":9480,"ot-73":9947,"ot-74":1927,"ot-75":7220,"ot-76":13056,"ot-77":1250,"ot-78":71676,"up-39":1003598,"up-79":1293690,"up-80":1738010,"up-81":1386618,"pr-9070":9070,"pr-6499":6499,"pr-305470":305470,"hp-671":671,"hp-672":672,"hp-673":673,"hp-674":674,"hp-675":675,"hp-767":767,"hp-12444":12444,"hp-12445":12445};
 const MOVIE_MINUTES = Object.assign({},...Object.values(PACKS).map(pack=>pack.minutes));
-const EPISODES={"pr-mm1":60,"pr-mm2":52,"pr-mm3":33,"pr-alien":10,"pr-zeo":50,"pr-turbo":45,"pr-space":43,"pr-galaxy":45,"pr-lightspeed":40,"pr-time":40,"pr-wild":40,"pr-ninja-storm":38,"pr-thunder":38,"pr-spd":38,"pr-mystic":32,"pr-overdrive":32,"pr-jungle":32,"pr-rpm":32,"pr-samurai":22,"pr-super-samurai":22,"pr-megaforce":22,"pr-super-mega":20,"pr-charge":22,"pr-super-charge":22,"pr-steel":22,"pr-super-steel":22,"pr-beast1":22,"pr-beast2":22,"pr-dino1":22,"pr-dino2":22,"pr-cosmic":10};
+const EPISODES={"pr-mm1":60,"pr-mm2":52,"pr-mm3":33,"pr-alien":10,"pr-zeo":50,"pr-turbo":45,"pr-space":43,"pr-galaxy":45,"pr-lightspeed":40,"pr-time":40,"pr-wild":40,"pr-ninja-storm":38,"pr-thunder":38,"pr-spd":38,"pr-mystic":32,"pr-overdrive":32,"pr-jungle":32,"pr-rpm":32,"pr-samurai":22,"pr-super-samurai":22,"pr-megaforce":22,"pr-super-mega":20,"pr-charge":22,"pr-super-charge":22,"pr-steel":22,"pr-super-steel":22,"pr-beast1":22,"pr-beast2":22,"pr-dino1":22,"pr-dino2":22,"pr-cosmic":10,"hp-hbo":8};
+// The series shares the same position tracking as Power Rangers.
+// Keep per-episode annotations private inside this title's progress row.
+const hpRelease=[Date.UTC(2026,11,25,8),Date.UTC(2026,11,25,8),...Array.from({length:6},(_,i)=>Date.UTC(2027,0,4+7*i,1))];
+const hpMinutes=[62,63];
+function hpNotes(b,picks){
+ const info=hpRelease.map((_,j)=>{
+   const a=b.info?.[j]||{};
+   const viewed=picks.includes(j+1);
+   return {f:a.f?1:0,r:viewed&&Number.isInteger(a.r)&&a.r>=1&&a.r<=10?a.r:null,
+     n:String(a.n||'').slice(0,2000),d:viewed&&/^\d{4}-\d{2}-\d{2}$/.test(a.d)?a.d:null};
+ });
+ return JSON.stringify({note:String(b.n||'').slice(0,2000),info});
+}
 const forCollection = url => {
   const name=url.searchParams.get('series')??'marvel';
   return Object.hasOwn(PACKS,name)?PACKS[name]:null;
@@ -162,14 +175,17 @@ function watchTotals(rows,scope){
   const {phases:PHASE_KEYS,forKey:PHASE_FOR,minutes:MOVIE_MINUTES}=scope;
   const fresh=()=>({watched:0,minutes:0,unknown:0});
   const summary={...fresh(),phases:Object.fromEntries(PHASE_KEYS.map(c=>[c,fresh()]))};
-  for(const {k,runtime,tmdb,partial} of rows){
+  for(const {k,runtime,tmdb,partial,positions} of rows){
     if(!Object.hasOwn(MOVIE_MINUTES,k))continue;
     const valid=!EPISODES[k] && (!FIXED_IDS[k] || tmdb===FIXED_IDS[k]);
     const mins=valid&&Number.isSafeInteger(runtime)&&runtime>0?runtime:MOVIE_MINUTES[k];
     const phase=summary.phases[PHASE_FOR[k]];
     for(const entry of phase?[summary,phase]:[summary]){
       if(partial===-1)continue;
-      if(partial>0 && EPISODES[k]){entry.minutes+=22*Math.min(EPISODES[k],partial);entry.portion=(entry.portion||0)+Math.min(1,partial/EPISODES[k]);continue}
+      if(partial>0 && EPISODES[k]){entry.minutes+=k==='hp-hbo'
+          ? JSON.parse(positions||'[]').reduce((n,i)=>n+(hpMinutes[i-1]||0),0)
+          : 22*Math.min(EPISODES[k],partial);
+        entry.portion=(entry.portion||0)+Math.min(1,partial/EPISODES[k]);continue}
       entry.watched++;
       if(mins)entry.minutes+=mins;
       else entry.unknown++;
@@ -181,7 +197,7 @@ function watchTotals(rows,scope){
 // Require an accepted pair in the same read as the watching totals.
 // A left join produces a zero summary for a friend with no watched films.
 function friendWatchQuery(db,viewer,uid,scope){
-  return db.prepare(`SELECT p.movie_key AS k, CASE WHEN p.watched=1 THEN 0 ELSE COALESCE(ep.completed,-1) END AS partial,
+  return db.prepare(`SELECT p.movie_key AS k, CASE WHEN p.watched=1 THEN 0 ELSE COALESCE(ep.completed,-1) END AS partial, x.picks AS positions,
     CASE WHEN json_valid(c.json) THEN json_extract(c.json,'$.runtime') END AS runtime,
     CASE WHEN json_valid(c.json) THEN json_extract(c.json,'$.id') END AS tmdb
     FROM friend_handles h
@@ -189,6 +205,7 @@ function friendWatchQuery(db,viewer,uid,scope){
     LEFT JOIN progress p ON p.user_id=h.user_id
       AND p.movie_key IN (SELECT key FROM json_each(?3))
     LEFT JOIN pr_episodes ep ON ep.user_id=h.user_id AND ep.movie_key=p.movie_key
+    LEFT JOIN pr_episode_picks x ON x.user_id=h.user_id AND x.movie_key=p.movie_key
     LEFT JOIN tmdb_cache c ON c.movie_key=p.movie_key
     WHERE h.uid=?2 AND h.user_id<>?1`)
     .bind(viewer,uid,JSON.stringify(scope.minutes));
@@ -756,7 +773,7 @@ export async function onRequest(ctx) {
       for(const row of rows.results){
         try{
           const d=JSON.parse(row.json),k=row.movie_key;
-          if((k.startsWith('pr-')&&!FIXED_IDS[k])||!d.found||!Number.isSafeInteger(d.id)||(FIXED_IDS[k]&&FIXED_IDS[k]!==d.id))continue;
+          if(((k.startsWith('pr-')||k==='hp-hbo')&&!FIXED_IDS[k])||!d.found||!Number.isSafeInteger(d.id)||(FIXED_IDS[k]&&FIXED_IDS[k]!==d.id))continue;
           const {id,title,poster,backdrop,overview,rating,runtime,release,trailer}=d;
           output[k]={found:true,id,title,poster,backdrop,overview,rating,runtime,release,trailer};
         }catch{}
@@ -792,7 +809,7 @@ export async function onRequest(ctx) {
       if(typeof b.series!=='string'||!Object.hasOwn(PACKS,b.series))return profileError('bad_collection');
       const pack=PACKS[b.series];
       const keys=JSON.stringify(pack.minutes);
-      const tables=b.series==='power-rangers'?['pr_episode_picks','pr_episodes','progress']:['progress'];
+      const tables=Object.keys(pack.minutes).some(k=>EPISODES[k])?['pr_episode_picks','pr_episodes','progress']:['progress'];
       await env.DB.batch(tables.map(table=>env.DB.prepare(
         'DELETE FROM '+table+' WHERE user_id=?1 AND movie_key IN (SELECT key FROM json_each(?2))'
       ).bind(u.id,keys)));
@@ -807,6 +824,12 @@ export async function onRequest(ctx) {
           WHERE p.user_id=?1 AND p.movie_key IN (SELECT key FROM json_each(?2))`).bind(u.id,JSON.stringify(MOVIE_MINUTES)).all();
         for(const row of results){
           if(row.picks) row.picks=JSON.parse(row.picks);
+          if(row.k==='hp-hbo'&&row.n){
+            try{
+              const saved=JSON.parse(row.n);
+              if(Array.isArray(saved?.info)){row.info=saved.info;row.n=saved.note||''}
+            }catch{/* Plain season notes remain readable. */}
+          }
         }
         return J(results);
       }
@@ -835,12 +858,13 @@ export async function onRequest(ctx) {
             done=count===limit;
           }
         }
+        if(k==='hp-hbo'&&picks.some(i=>hpRelease[i-1]>Date.now()))return profileError('episode_not_released');
         const update=env.DB.prepare(`
           INSERT INTO progress(user_id,movie_key,watched,fav,rating,note,watched_at)
           VALUES(?1,?2,?3,?4,?5,?6,?7)
           ON CONFLICT(user_id,movie_key) DO UPDATE SET
           watched=?3,fav=?4,rating=?5,note=?6,watched_at=?7
-        `).bind(u.id,k,done?1:0,b.f?1:0,b.r||null,String(b.n||'').slice(0,2000),done?(b.d||null):null);
+        `).bind(u.id,k,done?1:0,b.f?1:0,b.r||null,k==='hp-hbo'?hpNotes(b,picks):String(b.n||'').slice(0,2000),done?(b.d||null):null);
         if(!limit) await update.run();
         else{
           const partial=!done&&picks.length;
@@ -862,7 +886,7 @@ export async function onRequest(ctx) {
       const q = url.searchParams.get('q');
       const y = url.searchParams.get('y');
 
-      if (!k || !q || !Object.hasOwn(MOVIE_MINUTES,k) || (k.startsWith('pr-')&&!FIXED_IDS[k])) {
+      if (!k || !q || !Object.hasOwn(MOVIE_MINUTES,k) || ((k.startsWith('pr-')||k==='hp-hbo')&&!FIXED_IDS[k])) {
         return J({ error: 'bad_input' }, 400);
       }
 
