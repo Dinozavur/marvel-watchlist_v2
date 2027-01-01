@@ -1766,16 +1766,12 @@ body.chatPage:not(.onLobby):not(.pfEditing){overflow:hidden;height:100dvh;min-he
 }
 .lobbyGrid [data-pack=harry-potter] img{object-position:center 42%}
 .hpSwitch{gap:9px;margin:0 0 12px;min-height:44px}
-.hpSwitch>span{font-size:13px;font-weight:600;white-space:nowrap}
 .hpSwitch b{padding:5px 7px}
-@media(max-width:620px){.hpLong{display:none}}
 @media(max-width:370px){
  #lever .option{width:93px;font-size:12px;gap:3px}
  #lever .option svg{width:14px}
  .hpSwitch{gap:6px}
- .hpSwitch>span{font-size:11px}
 }
-@media(max-width:349px){.hpSwitch b+span{display:none}}
 @media(prefers-reduced-motion:reduce){#lever #handle{transition:none}}
 :root[data-collection="harry-potter"]{
  .langTag.hpTag,.epFilters button[aria-pressed=true]{background:#15302e;color:#a6eee4;border-color:#55d5c74d}
@@ -1793,7 +1789,7 @@ body.chatPage:not(.onLobby):not(.pfEditing){overflow:hidden;height:100dvh;min-he
  :is(.watchLink.direct,.socActions .p,#epNext):hover{background:#8deddf}
  .bar [hidden]{display:none}
  .bar:has(#rn[hidden]) #q{grid-column:1/-1}
- .row .langTag.hpTag{width:fit-content}
+ .row .langTag.subs{width:fit-content}
  button.langTag{width:fit-content;position:relative;cursor:pointer}
  button.langTag:after{content:'';position:absolute;inset:-5px -4px}
  button.langTag:hover{filter:brightness(1.18)}
@@ -1808,7 +1804,6 @@ body.chatPage:not(.onLobby):not(.pfEditing){overflow:hidden;height:100dvh;min-he
  .epCheck:hover i{color:#abeae4}
  .epSeen .epCheck i{background:var(--spark);border-color:var(--spark);color:var(--brand-ink)}
  .hpPlay{position:absolute;right:4px;bottom:4px;display:grid;place-items:center;width:22px;height:22px;color:white;background:#070710bf;border-radius:50%}
- .hpOfficial,.watchNote a{color:#b6ddd6;font-size:13px;text-underline-offset:3px;margin-left:4px}
  .epInfoLinks a{background:#24232a;border:1px solid #ffffff1a;color:white}
  .epDesc label.hpViewed{display:flex;align-items:center;font-size:15px;gap:9px}
  .hpViewed input{width:20px;height:20px;accent-color:var(--spark);flex:none}
@@ -2813,7 +2808,7 @@ const lobbyLogo=`<span class="lobbyLogo" lang="en"><svg viewBox="0 0 36 36" widt
 function packStatus(p){
  const total=p.movies.length,watched=p.movies.reduce((s,m)=>s+Number(Boolean(pr(m.k).w)),0);
  const percent=pctOf(p.movies);
- if(p.id==='harry-potter')return {total,watched,percent,label:hpStatus(p)};
+ if(p.id==='harry-potter')return {total,watched,percent,label:tx('Филми · Сериали','Movies · TV Shows')};
  if(p.id==='power-rangers')return {total,watched,percent,label:watched+' / '+total+tx(' заглавия',' titles')+' · '+completedEpisodes()+' '+miniEp()};
  return {total,watched,percent,label:tx(watched+' от '+total+' гледани',watched+' of '+total+' watched')};
 }
@@ -2835,7 +2830,7 @@ function lobbyView(){
  const card=p=>{
    const {total,percent,label}=packStatus(p),used=lastPack===p.id;
    const years=p.movies.map(m=>Number(m.y)).filter(y=>y>0);
-   const detail=S.user?label:p.id==='harry-potter'?tx('8 филма · 1 сериал','8 movies · 1 series'):tx(total+' заглавия',total+' titles');
+   const detail=S.user||p.id==='harry-potter'?label:tx(total+' заглавия',total+' titles');
    const end=S.user?percent+'%':Math.min(...years)+'–'+Math.max(...years);
    return `<button type="button" class="pack lobbyCard" data-pack="${p.id}" style="--accent:${p.accent||p.color};--pan:${p.pan||'50%'}">
     <img alt="" src="${bannerFor(p)}" decoding="async" draggable="false">
@@ -4737,8 +4732,7 @@ function redrawAfterSave(k,failed=false){
 }
 // Harry Potter uses the shared catalog, profiles, chat and progress queue.
 const hpKey='hp-hbo';
-const hpSources={"hp-671":[{"provider":"ZenoPlay","url":"https://zenoplay.to/movie/hari-potar-i-filosofskiyat-kamak-2001/","format":"audio"},{"provider":"PlayTube","url":"https://playtube.tv/watch/хари-потър-и-философският-камък-2001-бг-аудио_8Mu1Psc8upUy4oe.html","format":"audio"}],"hp-672":[{"provider":"ZenoPlay","url":"https://zenoplay.to/movie/hari-potar-i-stayata-na-tainite-2002/","format":"audio"},{"provider":"PlayTube","url":"https://playtube.tv/watch/хари-потър-и-стаята-на-тайните-2002-бг-аудио_l61fYnIfN3wuyJI.html","format":"audio"}],"hp-673":[{"provider":"ZenoPlay","url":"https://zenoplay.to/movie/hari-potar-i-zatvornikat-ot-azkaban-2004/","format":"audio"},{"provider":"PlayTube","url":"https://playtube.tv/watch/хари-потър-и-затворникът-от-азкабан-2004-бг-аудио_q5tNCAp3aao2OcF.html","format":"audio"}],"hp-674":[{"provider":"ZenoPlay","url":"https://zenoplay.to/movie/hari-potar-i-ogneniyat-bokal-2005/","format":"audio"},{"provider":"PlayTube","url":"https://playtube.tv/watch/хари-потър-и-огненият-бокал-2005-бг-аудио_gm6mouCGqu77myl.html","format":"audio"}],"hp-675":[{"provider":"ZenoPlay","url":"https://zenoplay.to/movie/hari-potar-i-ordenat-na-feniksa-2007/","format":"audio"},{"provider":"PlayTube","url":"https://playtube.tv/watch/хари-потър-и-орденът-на-феникса-2007-бг-аудио_vXbLUSvwTgEgH35.html","format":"audio"}],"hp-767":[{"provider":"ZenoPlay","url":"https://zenoplay.to/movie/hari-potar-i-nechistokravniyat-princ-2009/","format":"audio"},{"provider":"PlayTube","url":"https://playtube.tv/watch/хари-потър-и-нечистокръвният-принц-2009-бг-аудио_RlmDp3YZVVFFAOA.html","format":"audio"}],"hp-12444":[{"provider":"ZenoPlay","url":"https://zenoplay.to/movie/hari-potar-i-darovete-na-smartta-chast-1-2010/","format":"audio"},{"provider":"PlayTube","url":"https://playtube.tv/watch/хари-потър-и-даровете-на-смъртта-част-1-2010_eQgz54rhEnzVHwY.html","format":null}],"hp-12445":[{"provider":"ZenoPlay","url":"https://zenoplay.to/movie/hari-potar-i-darovete-na-smartta-chast-2-2011/","format":"audio"},{"provider":"PlayTube","url":"https://playtube.tv/watch/хари-потър-и-даровете-на-смъртта-част-2-2011_OVm5nND3U5is16W.html","format":null}],"s1":[{"provider":"ZenoPlay","url":"https://zenoplay.to/episode/hari-potar-2026-1x1/","format":null}],"s2":[{"provider":"ZenoPlay","url":"https://zenoplay.to/episode/hari-potar-2026-1x2/","format":null}],"s3":[{"provider":"ZenoPlay","url":"https://zenoplay.to/episode/hari-potar-2026-1x3/","format":null}],"s4":[{"provider":"ZenoPlay","url":"https://zenoplay.to/episode/hari-potar-2026-1x4/","format":null}],"s5":[{"provider":"ZenoPlay","url":"https://zenoplay.to/episode/hari-potar-2026-1x5/","format":null}],"s6":[{"provider":"ZenoPlay","url":"https://zenoplay.to/episode/hari-potar-2026-1x6/","format":null}],"s7":[{"provider":"ZenoPlay","url":"https://zenoplay.to/episode/hari-potar-2026-1x7/","format":null}],"s8":[{"provider":"ZenoPlay","url":"https://zenoplay.to/episode/hari-potar-2026-1x8/","format":null}]};
-const hpLanguage='https://press-bulgaria.wbd.eu/post/hbo-razkriva-b-lgarskia-ozvucavas-s-stav-za-glavnite-roli-v-hari';
+const hpSources={"hp-671":[{"provider":"ZenoPlay","url":"https://zenoplay.to/movie/hari-potar-i-filosofskiyat-kamak-2001/","format":"audio"},{"provider":"PlayTube","url":"https://playtube.tv/watch/хари-потър-и-философският-камък-2001-бг-аудио_8Mu1Psc8upUy4oe.html","format":"audio"}],"hp-672":[{"provider":"ZenoPlay","url":"https://zenoplay.to/movie/hari-potar-i-stayata-na-tainite-2002/","format":"audio"},{"provider":"PlayTube","url":"https://playtube.tv/watch/хари-потър-и-стаята-на-тайните-2002-бг-аудио_l61fYnIfN3wuyJI.html","format":"audio"}],"hp-673":[{"provider":"ZenoPlay","url":"https://zenoplay.to/movie/hari-potar-i-zatvornikat-ot-azkaban-2004/","format":"audio"},{"provider":"PlayTube","url":"https://playtube.tv/watch/хари-потър-и-затворникът-от-азкабан-2004-бг-аудио_q5tNCAp3aao2OcF.html","format":"audio"}],"hp-674":[{"provider":"ZenoPlay","url":"https://zenoplay.to/movie/hari-potar-i-ogneniyat-bokal-2005/","format":"audio"},{"provider":"PlayTube","url":"https://playtube.tv/watch/хари-потър-и-огненият-бокал-2005-бг-аудио_gm6mouCGqu77myl.html","format":"audio"}],"hp-675":[{"provider":"ZenoPlay","url":"https://zenoplay.to/movie/hari-potar-i-ordenat-na-feniksa-2007/","format":"audio"},{"provider":"PlayTube","url":"https://playtube.tv/watch/хари-потър-и-орденът-на-феникса-2007-бг-аудио_vXbLUSvwTgEgH35.html","format":"audio"}],"hp-767":[{"provider":"ZenoPlay","url":"https://zenoplay.to/movie/hari-potar-i-nechistokravniyat-princ-2009/","format":"audio"},{"provider":"PlayTube","url":"https://playtube.tv/watch/хари-потър-и-нечистокръвният-принц-2009-бг-аудио_RlmDp3YZVVFFAOA.html","format":"audio"}],"hp-12444":[{"provider":"ZenoPlay","url":"https://zenoplay.to/movie/hari-potar-i-darovete-na-smartta-chast-1-2010/","format":"audio"},{"provider":"PlayTube","url":"https://playtube.tv/watch/хари-потър-и-даровете-на-смъртта-част-1-2010_eQgz54rhEnzVHwY.html","format":null}],"hp-12445":[{"provider":"ZenoPlay","url":"https://zenoplay.to/movie/hari-potar-i-darovete-na-smartta-chast-2-2011/","format":"audio"},{"provider":"PlayTube","url":"https://playtube.tv/watch/хари-потър-и-даровете-на-смъртта-част-2-2011_OVm5nND3U5is16W.html","format":null}],"s1":[{"provider":"ZenoPlay","url":"https://zenoplay.to/episode/hari-potar-2026-1x1/","format":"subs"}],"s2":[{"provider":"ZenoPlay","url":"https://zenoplay.to/episode/hari-potar-2026-1x2/","format":"subs"}],"s3":[{"provider":"ZenoPlay","url":"https://zenoplay.to/episode/hari-potar-2026-1x3/","format":"subs"}],"s4":[{"provider":"ZenoPlay","url":"https://zenoplay.to/episode/hari-potar-2026-1x4/","format":"subs"}],"s5":[{"provider":"ZenoPlay","url":"https://zenoplay.to/episode/hari-potar-2026-1x5/","format":"subs"}],"s6":[{"provider":"ZenoPlay","url":"https://zenoplay.to/episode/hari-potar-2026-1x6/","format":"subs"}],"s7":[{"provider":"ZenoPlay","url":"https://zenoplay.to/episode/hari-potar-2026-1x7/","format":"subs"}],"s8":[{"provider":"ZenoPlay","url":"https://zenoplay.to/episode/hari-potar-2026-1x8/","format":"subs"}]};
 const hpGuide='https://www.tvmaze.com/shows/68803/harry-potter/episodes';
 const isPotter=()=>collection.id==='harry-potter';
 const episodeTitle=row=>tx(row[3]||row[0],row[0]);
@@ -4749,7 +4743,6 @@ const hpInfo=i=>pr(hpKey).info?.[i-1]||{};
 const hpDay=i=>new Date(episodes[hpKey][i-1][1]+'T12:00Z').toLocaleDateString(tx('bg-BG','en-GB'),{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Sofia'});
 const hpMeta=i=>[hpDay(i),episodes[hpKey][i-1][4]?episodes[hpKey][i-1][4]+tx(' мин',' min'):''].filter(Boolean).join(' · ');
 const hpCount=()=>marked(hpKey).length+' / '+seriesLimit(hpKey);
-const hpStatus=p=>p.movies.filter(m=>m.c!=='hptv'&&pr(m.k).w).length+'/8 '+tx('филма','movies')+' · '+marked(hpKey).length+'/8 '+miniEp();
 let hpTV=false;
 watchIcons.hpTV='<rect x="2" y="6" width="20" height="15" rx="3"/><path d="m8 2 4 4 4-4"/>';
 watchIcons.hpMovie='<path d="M3 10h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm0 0L2 5l18-3 1 5zM6 4.5l4 4.2m2-5.3 4 4.3"/>';
@@ -4769,9 +4762,7 @@ function hpFilter(){
  return arr;
 }
 function hpLever(){
- const n=MOVIES.filter(m=>m.k!==hpKey&&pr(m.k).w).length;
  return `<aside class="demoNotice hpSwitch">${demoMode?`<b title="${tx('Примерен профил','Sample profile')}">${tx('Демо','Demo')}</b>`:''}
- <span>${hpTV?tx('1 сериал','1 show'):n+' / 8'}${hpTV?'':`<span class="hpLong"> ${tx('гледани филма','movies watched')}</span>`}</span>
  <button id="lever" type="button" role="switch" aria-label="${tx('TV Shows · Сериали','TV Shows')}" aria-checked="${hpTV}">
  <span class="rail" aria-hidden="true"><span id="handle"><i></i></span>
  <span class="option tv-option">${watchIcon('hpTV',16)}TV Shows</span>
@@ -4827,7 +4818,7 @@ lever.onkeydown=e=>{
 };
 }
 function hpBadge(){
- return `<span class="langTag hpTag">${watchIcon('hpTV',15)} ${hpCount()} ${tx('епизода','episodes')}</span>`;
+ return `<span class="langTag subs">${watchIcon('subs',15)}${formatName({format:'subs'})}</span>`;
 }
 function hpAudio(m){
  const src=sourceFor(m);
@@ -4857,11 +4848,10 @@ function hpWatch(m,btn){
    return `<a class="watchLink${j===0?' direct':''}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${watchIcon(future?'clock':'play',20)}<span>${action}${provider}<small>${detail}</small></span>${watchIcon('arrow',18)}</a>`;
  }).join('');
  const search=i?`<a class="watchLink" target="_blank" rel="noopener noreferrer" href="https://playtube.tv/search?keyword=${encodeURIComponent('Хари Потър Сезон 1 Епизод '+i)}">${watchIcon('search',20)}<span>${tx('Търси в PlayTube','Search PlayTube')}<small>${tx('Без потвърден цял епизод','Full episode unconfirmed')}</small></span>${watchIcon('arrow',18)}</a>`:'';
- const note=i?`<p class="watchNote"><a href="${hpLanguage}" target="_blank" rel="noopener noreferrer">HBO</a> ${tx('потвърждава БГ дублаж на сериала. ZenoPlay не посочва езика на аудиото или субтитрите.','confirms Bulgarian dubbing for the series. ZenoPlay does not specify the audio or subtitles.')}</p>`:'';
  watchDialog.innerHTML=`<div class="modalBar"><span class="miniTitle">${esc(title)}</span>${closeButton('watchClose')}</div>
  <div class="watchHead"><img src="${esc(image)}" alt=""><div class="watchKicker">${tx('Къде да гледам','Where to watch')}</div>
  <h2 id="watchName">${esc(title)}</h2><div class="watchMeta">${esc(about)}</div></div>
- <div class="watchBody">${note}${links}${search}</div>`;
+ <div class="watchBody">${links}${search}</div>`;
  watchDialog.onclose=()=>{
   if(watchDialog.open)return;
   watchDialog.replaceChildren();
@@ -4952,7 +4942,7 @@ function hpSeries(m){
    <small>HBO · ${seasonBadge(d)} · ${m.y} · ${count} ${tx('епизода','episodes')}</small>
    <h3>${tx('Хари Потър и Философският камък','Harry Potter and the Philosopher’s Stone')}</h3>
    <p>${esc(d.overview)}</p>
-   <div><span class="langTag audio">${watchIcon('audio',15)}${formatName({format:'audio'})}</span> <a class="hpOfficial" href="${hpLanguage}" target="_blank" rel="noopener noreferrer">${tx('Версията на HBO','HBO edition')}</a></div>
+   <div>${hpBadge()}</div>
    <div class="epInfoLinks spotActions">${i?play(i,tx('Гледай еп. ','Watch ep. ')+i):''}<a target="_blank" rel="noopener noreferrer" href="${hpGuide}">TVmaze ${watchIcon('arrow',15)}</a></div>
    ${fields(pr(k),0)}
    <div class="rCredit">${tx('Заглавия и дати на епизодите от','Episode titles and air dates from')} <a href="${hpGuide}" target="_blank" rel="noopener noreferrer">TVmaze</a> · <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></div></div>`;
@@ -4972,7 +4962,7 @@ function hpSeries(m){
   last=i;
   const p=hpInfo(i),soon=hpUpcoming(i);
   const text=[tx('Неочаквано писмо носи новини за Хари в навечерието на единайсетия му рожден ден.','An unexpected letter brings Harry news on the eve of his eleventh birthday.'),tx('След посещението на Диагон-али Хари се запознава с Рон по пътя към Хогуортс.','After visiting Diagon Alley, Harry meets Ron on the journey to Hogwarts.')][i-1];
-  about.innerHTML=`<div class="epDesc"><small>${numWord(i)} · ${esc(hpMeta(i))}</small><h3>${esc(name(i))}</h3>
+  about.innerHTML=`<div class="epDesc"><small>${numWord(i)} · ${esc(hpMeta(i))}</small><h3>${esc(name(i))}</h3><div>${hpBadge()}</div>
    ${text?`<p>${esc(text)}</p>`:''}
    <div class="spotActions">${play(i,soon?tx('За епизода','Episode page'):tx('Гледай','Watch'))}
    <button class="tool" id="hpEpStar" aria-label="${t('fav')}" aria-pressed="${!!p.f}">${p.f?'★':'☆'}</button></div>
