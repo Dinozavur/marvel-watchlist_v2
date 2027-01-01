@@ -1804,6 +1804,10 @@ body.chatPage:not(.onLobby):not(.pfEditing){overflow:hidden;height:100dvh;min-he
  .epCheck:hover i{color:#abeae4}
  .epSeen .epCheck i{background:var(--spark);border-color:var(--spark);color:var(--brand-ink)}
  .hpPlay{position:absolute;right:4px;bottom:4px;display:grid;place-items:center;width:22px;height:22px;color:white;background:#070710bf;border-radius:50%}
+ #epAbout{overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}
+ #epAbout .epDesc,#epAbout label{grid-template-columns:minmax(0,1fr);min-width:0;overflow-wrap:anywhere}
+ #epAbout :is(input,select,textarea){max-width:100%}
+ #epNotes{resize:vertical;touch-action:pan-y;overscroll-behavior-x:none}
  .epInfoLinks a{background:#24232a;border:1px solid #ffffff1a;color:white}
  .epDesc label.hpViewed{display:flex;align-items:center;font-size:15px;gap:9px}
  .hpViewed input{width:20px;height:20px;accent-color:var(--spark);flex:none}
